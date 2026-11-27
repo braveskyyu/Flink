@@ -200,6 +200,16 @@ echo 'db.getSiblingDB("bank").loan_account.find().forEach(d => printjson(d))' | 
 | Apache Kafka | 4.0.0 |
 | MongoDB | 8.0 |
 
+### 为什么用 Flink 1.20，而不是 2.x
+
+示例要把结果写入 MongoDB，而官方的 Flink MongoDB 连接器目前还不支持 Flink 2.x：
+
+- [Flink 2.3 的 MongoDB 连接器文档](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/connectors/table/mongodb/)在 *Dependencies* 一节写的是："There is no connector (yet) available for Flink version 2.3."
+- [Flink 官网下载页](https://flink.apache.org/downloads/)上，最新的 *Apache Flink MongoDB Connector 2.0.0* 标注的兼容版本只有 Flink **1.19.x 和 1.20.x**。
+- Maven Central 上最新的 [`flink-sql-connector-mongodb`](https://repo1.maven.org/maven2/org/apache/flink/flink-sql-connector-mongodb/) 是 `2.0.0-1.20.0`（横杠后面是对应的 Flink 版本）。作为对比，Kafka 连接器已经有 `5.1.0-2.3`。
+
+所以 Flink 1.20 是目前同时有 Kafka 和 MongoDB 连接器的最新版本。Flink CDC 的 `mongodb-cdc` 不能替代：它只能从 MongoDB 读取变更，不能写入 MongoDB。等 MongoDB 连接器发布了支持 Flink 2.x 的版本（看下载页上 "compatible with" 那一行），示例就可以升级。
+
 ## 延伸阅读
 
 - [Apache Flink 101](https://developer.confluent.io/courses/apache-flink/intro/)：简短的 Flink 概念视频课程

@@ -200,6 +200,16 @@ echo 'db.getSiblingDB("bank").loan_account.find().forEach(d => printjson(d))' | 
 | Apache Kafka | 4.0.0 |
 | MongoDB | 8.0 |
 
+### Why Flink 1.20 and not 2.x
+
+The examples write to MongoDB, and the official Flink MongoDB connector does not support Flink 2.x yet:
+
+- The [Flink 2.3 MongoDB connector page](https://nightlies.apache.org/flink/flink-docs-release-2.3/docs/connectors/table/mongodb/) says, under *Dependencies*: "There is no connector (yet) available for Flink version 2.3."
+- On the [Flink downloads page](https://flink.apache.org/downloads/), the latest *Apache Flink MongoDB Connector 2.0.0* is listed as compatible with Flink **1.19.x and 1.20.x** only.
+- On Maven Central, the newest [`flink-sql-connector-mongodb`](https://repo1.maven.org/maven2/org/apache/flink/flink-sql-connector-mongodb/) is `2.0.0-1.20.0` (the part after the dash is the Flink version). The Kafka connector, by contrast, already has `5.1.0-2.3`.
+
+Flink 1.20 is therefore the newest version that has both the Kafka and the MongoDB connector. The Flink CDC `mongodb-cdc` connector is not a replacement here: it only reads changes from MongoDB and cannot write to it. When a MongoDB connector for Flink 2.x is released (check the "compatible with" line on the downloads page), the examples can be upgraded.
+
 ## Further reading
 
 - [Apache Flink 101](https://developer.confluent.io/courses/apache-flink/intro/) – a short video course on Flink concepts
