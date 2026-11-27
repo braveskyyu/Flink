@@ -10,9 +10,20 @@ test data ─(kcat)─► Kafka topic ─► Flink SQL job ─► MongoDB
 
 The project is self-contained: one `docker compose` command starts everything the examples need.
 
-## Read the READMEs with Markdown Viewer
+## Reading the READMEs (optional)
 
-**All README files in this project (`README.md` and `README_CN.md`) are written to be read in Chrome with the Markdown Viewer extension.** It renders them straight from your disk, with working links between pages and a GitHub-like layout. Set it up once:
+The READMEs are plain Markdown. You can read them on GitHub, or open your local copy in any Markdown tool that renders tables and follows links between pages, for example:
+
+- **Visual Studio Code** (built-in Markdown preview)
+- **Typora**
+- **Obsidian**
+- **MarkText**
+- **IntelliJ IDEA** / other JetBrains IDEs (built-in Markdown preview)
+- **Markdown Viewer** extension for Chrome (set-up below)
+
+### Optional: Markdown Viewer in Chrome
+
+Markdown Viewer renders the files straight from your disk in Chrome, with working links between pages and a GitHub-like layout. To set it up:
 
 1. Install **[Markdown Viewer](https://chromewebstore.google.com/detail/markdown-viewer/ckkdlimhmcjmikdlpkmbgfkaikojcbjk)** from the Chrome Web Store → **Add to Chrome**.
 2. Allow it to open local files: go to `chrome://extensions`, click **Details** under Markdown Viewer, and turn on **Allow access to file URLs**.
@@ -92,7 +103,7 @@ Each example folder contains `job.sql` (the Flink SQL job), `data/` (test messag
 ### Prerequisites
 
 - **Docker Desktop** (with Docker Compose v2)
-- **Google Chrome** with the **Markdown Viewer** extension, to read the READMEs (see [Read the READMEs with Markdown Viewer](#read-the-readmes-with-markdown-viewer))
+- Optional: a Markdown tool to read the READMEs locally (see [Reading the READMEs](#reading-the-readmes-optional))
 - Optional: **MongoDB Compass**, to browse the results
 - About 3 GB of free disk space for the images
 

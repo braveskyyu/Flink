@@ -10,9 +10,20 @@
 
 本项目是独立的：一条 `docker compose` 命令就能启动示例需要的所有组件。
 
-## 用 Markdown Viewer 阅读 README
+## 阅读 README（可选）
 
-**本项目里所有的 README 文件（`README.md` 和 `README_CN.md`）都需要在 Chrome 里用 Markdown Viewer 扩展阅读。** 它直接渲染本机的文件，页面之间的链接可以点击，排版接近 GitHub。只需设置一次：
+README 都是普通的 Markdown 文件。可以直接在 GitHub 上看，也可以用任何能渲染表格、能点击页面间链接的 Markdown 工具打开本地文件，例如：
+
+- **Visual Studio Code**（自带 Markdown 预览）
+- **Typora**
+- **Obsidian**
+- **MarkText**
+- **IntelliJ IDEA** 等 JetBrains IDE（自带 Markdown 预览）
+- Chrome 的 **Markdown Viewer** 扩展（设置方法见下）
+
+### 可选：在 Chrome 里用 Markdown Viewer
+
+Markdown Viewer 直接在 Chrome 里渲染本机的文件，页面之间的链接可以点击，排版接近 GitHub。设置方法：
 
 1. 在 Chrome 网上应用店安装 **[Markdown Viewer](https://chromewebstore.google.com/detail/markdown-viewer/ckkdlimhmcjmikdlpkmbgfkaikojcbjk)** → **添加至 Chrome**。
 2. 允许它打开本地文件：打开 `chrome://extensions`，在 Markdown Viewer 下点 **详情**，打开 **允许访问文件网址**。
@@ -92,7 +103,7 @@ examples/
 ### 前提条件
 
 - **Docker Desktop**（带 Docker Compose v2）
-- **Google Chrome** 和 **Markdown Viewer** 扩展，用来阅读 README（见[用 Markdown Viewer 阅读 README](#用-markdown-viewer-阅读-readme)）
+- 可选：一个 Markdown 工具，用来在本地阅读 README（见[阅读 README](#阅读-readme可选)）
 - 可选：**MongoDB Compass**，用来查看结果
 - 大约 3 GB 磁盘空间，用于存放镜像
 
