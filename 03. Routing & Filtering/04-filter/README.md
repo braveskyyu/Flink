@@ -14,8 +14,6 @@
 rf04.txn (Kafka) ─► WHERE condition ─► rf.rf04_txn_review (MongoDB, primary key txn_id)
 ```
 
-Reference: [Filter a stream of events](https://developer.confluent.io/confluent-tutorials/filtering/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -98,8 +96,3 @@ docker compose run --rm sql-client bin/sql-client.sh -f "/examples/03. Routing &
   txn_id: 'T105'
 }
 ```
-
-## Try it yourself
-
-- Change `COALESCE(remark, '')` back to `remark` and run again (clear the data first, see the [top-level README](../README.md)). T105 disappears. This is a common bug that is hard to spot.
-- Query interactively: drop `-f "/examples/03. Routing & Filtering/04-filter/job.sql"` from the submit command. At the `Flink SQL>` prompt, paste the `CREATE TABLE txn ...` statement from job.sql, then run `SELECT * FROM txn WHERE amount >= 10000;`. The result is shown right in the terminal, which is handy for trying out conditions.

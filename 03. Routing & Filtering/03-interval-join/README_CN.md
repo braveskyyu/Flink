@@ -13,8 +13,6 @@ rf03.disb-confirm (confirm_id, request_id, status, confirm_time)┘    request_i
                                                                      confirm_time 在 [request_time, request_time + 30 分钟] 内
 ```
 
-参考教程：[Interval joins](https://developer.confluent.io/confluent-tutorials/joining-stream-stream/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -123,9 +121,3 @@ docker compose run --rm sql-client bin/sql-client.sh -f "/examples/03. Routing &
 和预期一致：R002 因为超过 30 分钟没有关联上，R003 因为没有确认消息也没有关联上。
 
 时间显示成 `ISODate('...Z')`：`TIMESTAMP(3)` 没有时区信息，写入 MongoDB 时按 UTC 存储，**数值不变**（10:04 还是 10:04），只是多了个 `Z`。
-
-
-## 自己试试
-
-- 把 30 分钟改成 60 分钟，R002 应该也能关联上。
-- 想找出“**没有**在 30 分钟内确认”的申请（R002、R003），用 inner join 做不到，需要 `LEFT JOIN`。改成 LEFT JOIN 再跑一次，观察 R002、R003 什么时候输出、输出成什么样。提示：要等 watermark 超过区间以后才能确定“确实没等到”，所以还需要再发一条时间更晚的数据，把 watermark 推过去。

@@ -10,8 +10,6 @@
 me04.txn（attrs = {...}）─► 读取属性 ─► me.me04_txn_flat（MongoDB，主键 txn_id）
 ```
 
-参考教程：[Handle maps](https://developer.confluent.io/confluent-tutorials/map-datatype/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -81,8 +79,3 @@ M4  channel=ATM  terminal=ATM-0202  city=UNKNOWN  attr_count=2  keys=["channel",
 
 - M2 没有 `terminal_id`，所以是 `null`；M2 和 M4 没有 `city`，所以用了默认值 `UNKNOWN`。
 - `attr_keys` 里 key 的顺序不固定：map 本身没有顺序。
-
-## 自己试试
-
-- 只保留有终端号的交易：加上 `WHERE attrs['terminal_id'] IS NOT NULL`。
-- 再加一列 `MAP_VALUES(attrs)`，类型是 `ARRAY<STRING>`。

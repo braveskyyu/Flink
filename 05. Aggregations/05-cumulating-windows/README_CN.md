@@ -10,8 +10,6 @@
 ag05.card_txn ─► CUMULATE：步长 1 小时，最长 1 天 ─► agg.ag05_daily_spend（MongoDB，每张卡每个小时步一条文档）
 ```
 
-参考教程：[Cumulating windows](https://developer.confluent.io/confluent-tutorials/cumulating-windows/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -89,8 +87,3 @@ CARD-2  00:00-13:00  spent_so_far=200.00  over_limit=false
 - CARD-1 在 11:00–12:00 这一小时超过了限额，12:00 的报告把它标记出来。
 - 一张卡当天第一笔交易之前的小时步，不会为它输出（CARD-2 从 11:00 开始）。
 - 13:00–14:00 这一步还没有结束。
-
-## 自己试试
-
-- 把步长改成 `INTERVAL '30' MINUTE`，对比结果。
-- 加一笔第二天的交易，看累计值是不是从零重新开始。

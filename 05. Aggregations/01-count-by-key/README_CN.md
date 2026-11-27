@@ -10,8 +10,6 @@
 ag01.txn ─► GROUP BY acct_no ─► agg.ag01_txn_count（MongoDB，每个账户一条文档）
 ```
 
-参考教程：[Count events by key](https://developer.confluent.io/confluent-tutorials/aggregating-count/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -75,8 +73,3 @@ A1004  count=1  total=500.00
 A1002 的文档被**原地更新**（2 → 3）；A1004 是新增的。
 
 **5. 停止作业**：Flink UI → `ag01-count-by-key` → Cancel Job
-
-## 自己试试
-
-- 加上 `COUNT(DISTINCT ...)` 或 `AVG(amount)`。
-- 加上 `HAVING COUNT(*) >= 3`，只保留交易多的账户。当某个账户跨过这个门槛时，MongoDB 里会发生什么？

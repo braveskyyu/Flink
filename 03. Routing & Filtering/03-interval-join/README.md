@@ -13,8 +13,6 @@ rf03.disb-confirm (confirm_id, request_id, status, confirm_time)┘    same requ
                                                                      confirm_time within [request_time, request_time + 30 min]
 ```
 
-Reference: [Interval joins](https://developer.confluent.io/confluent-tutorials/joining-stream-stream/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -121,8 +119,3 @@ docker compose run --rm sql-client bin/sql-client.sh -f "/examples/03. Routing &
 ```
 
 As expected: R002 was not joined because it took more than 30 minutes, and R003 was not joined because it has no confirmation.
-
-## Try it yourself
-
-- Change 30 minutes to 60; R002 should then be joined too.
-- To find the requests **not** confirmed within 30 minutes (R002, R003), an inner join is not enough; you need a `LEFT JOIN`. Switch to LEFT JOIN and watch when R002 and R003 are emitted and what they look like. Hint: Flink can only be sure that "nothing arrived in time" once the watermark has passed the range, so you will also need to send one later message to push the watermark forward.

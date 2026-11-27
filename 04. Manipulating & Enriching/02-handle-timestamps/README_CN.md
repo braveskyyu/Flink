@@ -17,8 +17,6 @@
 me02.txn ─► 转换 + 派生 ─► me.me02_txn_times（MongoDB，主键 txn_id）
 ```
 
-参考教程：[Handle timestamps](https://developer.confluent.io/confluent-tutorials/timestamp-handling/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -117,8 +115,3 @@ P1 的完整文档：
 - `ts_as400`（`TIMESTAMP`，不带时区）把本地时间的数值当作 UTC 存：09:30:15Z。
 
 需要跨时区比较时，用 `TIMESTAMP_LTZ`。
-
-## 自己试试
-
-- 把 `TO_TIMESTAMP_LTZ(epoch_ms, 3)` 改成 `TO_TIMESTAMP_LTZ(epoch_ms, 0)`，看看会得到什么日期。
-- 把 `table.local-time-zone` 改成 `'UTC'`，对比 `same_moment` 的变化。

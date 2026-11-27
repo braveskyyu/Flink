@@ -10,8 +10,6 @@
 ag06.card_txn ─► COUNT / SUM OVER the preceding hour, per card ─► agg.ag06_txn_velocity (MongoDB, one document per transaction)
 ```
 
-Reference: [OVER aggregations](https://developer.confluent.io/confluent-tutorials/over-aggregations/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -87,8 +85,3 @@ K06  CARD-1  11:30  amount=20.00  count_1h=3  spend_1h=1000.00  high_velocity=fa
 - K05 is CARD-1's 4th transaction within an hour (10:00, 10:20, 10:40, 10:50) and is flagged.
 - For K06 at 11:30 the frame is 10:30–11:30, so only K04, K05 and K06 count.
 - CARD-2's transaction is not counted for CARD-1.
-
-## Try it yourself
-
-- Change the frame to `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` and compare `count_1h`.
-- Add `AVG(amount) OVER w` and flag transactions much larger than the card's recent average.

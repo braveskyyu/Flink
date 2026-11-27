@@ -10,8 +10,6 @@
 rf06.low-balance (Kafka) ─► deduplicate per 1-hour window + account ─► rf.rf06_low_balance_notify (MongoDB, primary key acct_no + window_start)
 ```
 
-Reference: [Deduplicate events per-time window](https://developer.confluent.io/confluent-tutorials/deduplication-windowed/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -103,10 +101,3 @@ Each document's `_id` is `{ acct_no: 'A1001', window_start: ISODate('2026-11-26T
 - 10:00 window: of A1001's 3 alerts only the first (10:05) is kept; A1002 has one.
 - 11:00 window: of A1001's 2 alerts only the first (11:10) is kept; A1002 has one.
 - **A1003 (12:30) is not in the output!** It belongs to the 12:00–13:00 window, which only closes when the watermark reaches 13:00. The watermark is at 12:29:55 (the last message, 12:30, minus 5 seconds). Until then, more A1003 alerts with times between 12:00 and 13:00 could still arrive, some possibly earlier than 12:30, so Flink cannot yet decide which alert is the first one in that hour.
-
-## Try it yourself
-
-- Make the 12:00 window emit: in Kafka UI, send a message to `rf06.low-balance` with a time after 13:00:05, for example
-  `{"acct_no":"A9999","balance":1.00,"event_time":"2026-11-26 13:10:00"}`
-  It pushes the watermark past 13:00, and the A1003 alert is emitted. This is "data moves time forward".
-- Change `INTERVAL '1' HOUR` to `INTERVAL '30' MINUTE`, predict how many rows will be emitted, then run it to check.

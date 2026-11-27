@@ -12,8 +12,6 @@ rf01.txn-all ─► Flink job ───────┼─ channel = 'ONLINE' ─
  (Kafka)                        └─ everything else    ─► rf.rf01_txn_other     (MongoDB)
 ```
 
-Reference: [Split a stream into substreams](https://developer.confluent.io/confluent-tutorials/splitting/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -80,8 +78,3 @@ All 6 transactions were routed, none missing and none duplicated. Each document 
 ```
 
 Open the job graph in the Flink UI to see **one source fanning out to three sinks**.
-
-## Try it yourself
-
-- Add a transaction with `"channel":null` to the data and confirm it lands in `rf01_txn_other`.
-- Remove the `txn_other` INSERT and run again (clear the data first, see the [top-level README](../README.md)). Where did the BRANCH and GIRO transactions go? (Nowhere: they were dropped.)

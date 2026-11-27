@@ -73,10 +73,3 @@ Expected: still **3** documents; LN0001's `outstanding_bal` is now 415000.00 and
 
 In the Flink Web UI, open the job → **Cancel Job** (top right).
 (Until it is stopped, the job keeps running and waiting for new messages; that is normal for stream processing.)
-
-## Try it yourself
-
-- Add a condition to `WHERE`, e.g. only `ccy = 'SGD'`, submit again and see how the result changes.
-- Add a field to the sink table, e.g. `is_closed BOOLEAN`, and select `status = 'CLOSED' AS is_closed`.
-- Use interactive mode: drop `-f /examples/01-kafka-to-mongodb/job.sql` from the submit command. At the `Flink SQL>` prompt paste the statements one by one, then try `SELECT * FROM loan_account_kafka;` to see the Kafka data right in the terminal.
-- Before submitting again, cancel the old job in the Web UI; otherwise two jobs write to the same collection.

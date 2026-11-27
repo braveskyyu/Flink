@@ -10,8 +10,6 @@
 me05.loan（LN0001: [T1, T2, T3]）─► CROSS JOIN UNNEST ─► me.me05_tranche（LN0001-T1、LN0001-T2、LN0001-T3）
 ```
 
-参考教程：[Expand arrays into rows per element](https://developer.confluent.io/confluent-tutorials/array-expansion/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -73,8 +71,3 @@ LN0002  T1  C1002  80000.00  DISBURSED
 ```
 
 3 条消息变成了 4 条文档。LN0003 没有分期，所以没有产生文档。
-
-## 自己试试
-
-- 没有分期的贷款也保留：把 `CROSS JOIN UNNEST(...) AS t (...)` 换成 `LEFT JOIN UNNEST(l.tranches) AS t (tranche_no, amount, status) ON TRUE`。LN0003 会出现，分期字段都是 NULL；因为 `tranche_no` 是 sink 主键的一部分，要换成不为 NULL 的值，比如 select `COALESCE(t.tranche_no, '-')`。
-- 改成统计每笔贷款有几个分期：`CARDINALITY(l.tranches)`。

@@ -14,8 +14,6 @@
 rf04.txn (Kafka) ─► WHERE 条件 ─► rf.rf04_txn_review (MongoDB，主键 txn_id)
 ```
 
-参考教程：[Filter a stream of events](https://developer.confluent.io/confluent-tutorials/filtering/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -98,8 +96,3 @@ docker compose run --rm sql-client bin/sql-client.sh -f "/examples/03. Routing &
   txn_id: 'T105'
 }
 ```
-
-## 自己试试
-
-- 把 `COALESCE(remark, '')` 改回 `remark`，重新跑一次（先按[顶层 README](../README_CN.md) 清空数据），T105 就会消失。这是很常见、也很难发现的 bug。
-- 用交互模式直接查：去掉提交命令最后的 `-f "/examples/03. Routing & Filtering/04-filter/job.sql"`，进入 `Flink SQL>` 提示符后，粘贴 job.sql 里的 `CREATE TABLE txn ...`，再执行 `SELECT * FROM txn WHERE amount >= 10000;`，结果会直接显示在终端里，适合边改边试。

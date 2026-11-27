@@ -10,8 +10,6 @@
 ag04.card_txn ─► 按卡片、1 小时 HOP 窗口、每 30 分钟一个 ─► agg.ag04_rolling_spend（MongoDB，每张卡每个窗口一条文档）
 ```
 
-参考教程：[Hopping windows](https://developer.confluent.io/confluent-tutorials/hopping-windows/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -85,8 +83,3 @@ CARD-2  10:00-11:00  count=1  total=500.00
 ```
 
 每笔交易都被算进两个相邻的窗口，于是每 30 分钟就能得到一个“过去 1 小时”的数字。
-
-## 自己试试
-
-- 把步长改成 `INTERVAL '15' MINUTE`。现在每条事件属于几个窗口？
-- 把步长改成 `INTERVAL '1' HOUR`，和 [05-03](../03-tumbling-windows/README_CN.md) 的结果对比。

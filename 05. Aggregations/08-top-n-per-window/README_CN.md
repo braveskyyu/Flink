@@ -10,8 +10,6 @@
 ag08.card_txn ─► 每小时每个商户的消费额 ─► 在每个小时内排名 ─► agg.ag08_hourly_top_merchants（MongoDB，每小时 2 条文档）
 ```
 
-参考教程：[Top (or bottom) N events per-time window](https://developer.confluent.io/confluent-tutorials/windowed-top-N/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -83,8 +81,3 @@ docker compose run --rm sql-client bin/sql-client.sh -f "/examples/05. Aggregati
 ```
 
 APPLE 在第一个小时排第三，在第二个小时排第一：每个小时各自排名。12:00–13:00 这个小时还没有结束。
-
-## 自己试试
-
-- 每小时只显示第一名（`rn = 1`）。
-- 改成 30 分钟的窗口，对比结果。

@@ -10,8 +10,6 @@
 me03.balance ─► LAG(balance) per account ─► me.me03_balance_change (MongoDB, primary key update_id)
 ```
 
-Reference: [Fetch prior events by key](https://developer.confluent.io/confluent-tutorials/lagging-events/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -83,8 +81,3 @@ U5  A1002  10:30  balance=900.00  prev=800.00  change=100.00  big_drop=false
 - Each account has its own chain: U3's previous row is U1 (A1001), not U2.
 - U4 dropped from 4,200 to 300 (more than 50%) and is flagged.
 - U6 (A9999, 11:00) is not in the output yet: the watermark (10:59:55) has not passed it.
-
-## Try it yourself
-
-- Add `LAG(balance, 2) OVER w AS prev2_balance` to the inner query and to the sink table.
-- Add `LEAD(balance) OVER w`. Does it work on a stream? (Hint: it would need a row from the future.)

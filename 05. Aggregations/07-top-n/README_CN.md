@@ -10,8 +10,6 @@
 ag07.card_txn ─► 每个商户的总额 ─► 排名 ─► agg.ag07_top_merchants（MongoDB，3 条文档：第 1、2、3 名）
 ```
 
-参考教程：[Top (or bottom) N events](https://developer.confluent.io/confluent-tutorials/top-N/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -87,8 +85,3 @@ docker exec kcat kcat -b broker:9092 -t ag07.card_txn -P -l "/examples/05. Aggre
 SHOPEE 升到第 2 名，NTUC 降到第 3 名，GRAB 掉出了前 3 名。
 
 **5. 停止作业**：Flink UI → `ag07-top-n` → Cancel Job
-
-## 自己试试
-
-- 显示最后 2 名商户：`ORDER BY total_spend ASC`，`rn <= 2`。
-- 改成按交易笔数排名，而不是按总额。

@@ -10,8 +10,6 @@
 ag04.card_txn ─► 1-hour HOP windows every 30 minutes, per card ─► agg.ag04_rolling_spend (MongoDB, one document per card per window)
 ```
 
-Reference: [Hopping windows](https://developer.confluent.io/confluent-tutorials/hopping-windows/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -85,8 +83,3 @@ CARD-2  10:00-11:00  count=1  total=500.00
 ```
 
 Each transaction is counted in two consecutive windows, which gives a "last hour" figure every 30 minutes.
-
-## Try it yourself
-
-- Change the slide to `INTERVAL '15' MINUTE`. How many windows does each event belong to now?
-- Change the slide to `INTERVAL '1' HOUR` and compare with [05-03](../03-tumbling-windows/README.md).

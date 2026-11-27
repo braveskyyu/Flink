@@ -10,8 +10,6 @@
 me06.customer ─► mask_account(acct_no, 4), mask_account(mobile, 3) ─► me.me06_customer_masked (MongoDB, primary key customer_id)
 ```
 
-Reference: [UDFs in Confluent Cloud](https://developer.confluent.io/confluent-tutorials/vscode-udfs/). That tutorial deploys to Confluent Cloud; here the same idea runs on the local Flink cluster.
-
 ## Files
 
 | File | Purpose |
@@ -86,8 +84,3 @@ C1003  Raj Kumar  acct=AB  mobile=null
 ```
 
 - C1003's account `AB` is shorter than 4 characters, so it is unchanged; its mobile is NULL, so the result is NULL.
-
-## Try it yourself
-
-- Change the masking character to `X`, rebuild the jar (step 1), cancel the job and submit it again.
-- Add a second `eval(String value)` method that keeps 4 characters by default, so `mask_account(acct_no)` also works.

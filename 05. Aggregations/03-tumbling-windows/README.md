@@ -10,8 +10,6 @@
 ag03.txn ─► 1-hour TUMBLE windows per channel ─► agg.ag03_hourly_volume (MongoDB, one document per channel per hour)
 ```
 
-Reference: [Tumbling windows](https://developer.confluent.io/confluent-tutorials/tumbling-windows/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -78,8 +76,3 @@ docker compose run --rm sql-client bin/sql-client.sh -f "/examples/05. Aggregati
 ```
 
 The 12:00–13:00 window (the 12:10 ATM transaction) is not in the output: it is still open.
-
-## Try it yourself
-
-- Make the 12:00 window close: in Kafka UI send `{"txn_id":"T09","channel":"ATM","amount":1.00,"event_time":"2026-11-26 13:05:00"}` to `ag03.txn`.
-- Change the size to `INTERVAL '30' MINUTE` and predict the result before running it.

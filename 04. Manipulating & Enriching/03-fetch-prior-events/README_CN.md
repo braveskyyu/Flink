@@ -10,8 +10,6 @@
 me03.balance ─► 按账户取 LAG(balance) ─► me.me03_balance_change（MongoDB，主键 update_id）
 ```
 
-参考教程：[Fetch prior events by key](https://developer.confluent.io/confluent-tutorials/lagging-events/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -83,8 +81,3 @@ U5  A1002  10:30  balance=900.00  prev=800.00  change=100.00  big_drop=false
 - 每个账户各自成链：U3 的上一行是 U1（A1001），不是 U2。
 - U4 从 4,200 跌到 300（超过 50%），被标记出来。
 - U6（A9999，11:00）还没有输出：watermark（10:59:55）还没超过它。
-
-## 自己试试
-
-- 在内层查询和 sink 表里加上 `LAG(balance, 2) OVER w AS prev2_balance`。
-- 试试 `LEAD(balance) OVER w`。它在流上能用吗？（提示：它需要一行“未来”的数据。）

@@ -11,8 +11,6 @@ rf05.payment（P001 ×3、P002 ×2、P003、P004）─► 去重 ─► rf.rf05_
    (Kafka)                                                (MongoDB，主键 txn_id)
 ```
 
-参考教程：[Deduplicate events](https://developer.confluent.io/confluent-tutorials/deduplication/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -104,12 +102,6 @@ docker compose run --rm sql-client bin/sql-client.sh -f "/examples/03. Routing &
 ```
 
 7 条消息去重后剩 4 条。
-
-
-## 自己试试
-
-- 在 `payment.txt` 末尾加一条**事件时间更早**的 P003，例如 `"event_time":"2026-11-26 10:00:15"`、`"amount":70.00`。重新跑一次（先按[顶层 README](../README_CN.md) 清空数据），看 MongoDB 里 P003 是不是被改成了这条。这就是“修改”。
-- 把 `ASC` 改成 `DESC`（保留最晚的一条），重新跑，对比结果。
 
 ## 状态会不会无限增长
 

@@ -12,8 +12,6 @@ me01.txn (arrival order: T1 T3 T2 T5 T4 T6 T0) ─► ORDER BY event_time ─►
 
 The output is a **Kafka topic**, not MongoDB: order is a property of a stream; documents in a collection have no order.
 
-Reference: [Sort events](https://developer.confluent.io/confluent-tutorials/sorting/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -98,8 +96,3 @@ docker exec kcat kcat -b broker:9092 -t me01.txn-sorted -C -e -q
 ```
 
 T1–T5 come out in event-time order. T6 has not been released yet (the watermark is at 10:20), and T0 was dropped as late.
-
-## Try it yourself
-
-- In Kafka UI, send `{"txn_id":"T7","acct_no":"A1001","amount":700,"event_time":"2026-11-26 11:00:00"}` to `me01.txn`. The watermark moves to 10:50 and T6 is released.
-- Change the watermark to `- INTERVAL '61' MINUTE` and run again (clear the data first, see the [04 overview](../README.md#running-a-case-again-clean-slate)). Now **nothing** is output after the 7 sample messages: the watermark only reaches 09:29 (10:30 − 61 minutes), which is before every transaction. Then send `{"txn_id":"T8","acct_no":"A1001","amount":800,"event_time":"2026-11-26 11:40:00"}` to `me01.txn`: the watermark moves to 10:39 and T0–T6 are all output in order, T0 first, because T0 (09:30) was not late this time. A larger delay tolerates more lateness, but results wait longer.

@@ -10,8 +10,6 @@
 me04.txn (attrs = {...}) ─► read attributes ─► me.me04_txn_flat (MongoDB, primary key txn_id)
 ```
 
-Reference: [Handle maps](https://developer.confluent.io/confluent-tutorials/map-datatype/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -81,8 +79,3 @@ M4  channel=ATM  terminal=ATM-0202  city=UNKNOWN  attr_count=2  keys=["channel",
 
 - M2 has no `terminal_id`, so it is `null`; M2 and M4 have no `city`, so the default `UNKNOWN` is used.
 - The order of keys in `attr_keys` is not guaranteed: a map has no order.
-
-## Try it yourself
-
-- Keep only transactions that have a terminal: add `WHERE attrs['terminal_id'] IS NOT NULL`.
-- Add `MAP_VALUES(attrs)` as another `ARRAY<STRING>` column.

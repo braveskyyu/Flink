@@ -10,8 +10,6 @@
 ag01.txn ─► GROUP BY acct_no ─► agg.ag01_txn_count (MongoDB, one document per account)
 ```
 
-Reference: [Count events by key](https://developer.confluent.io/confluent-tutorials/aggregating-count/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -75,8 +73,3 @@ A1004  count=1  total=500.00
 A1002's document was **updated** in place (2 → 3); A1004 was added.
 
 **5. Stop the job**: Flink UI → `ag01-count-by-key` → Cancel Job
-
-## Try it yourself
-
-- Add `COUNT(DISTINCT ...)` or `AVG(amount)`.
-- Add `HAVING COUNT(*) >= 3` to keep only busy accounts. What happens in MongoDB when an account crosses the threshold?

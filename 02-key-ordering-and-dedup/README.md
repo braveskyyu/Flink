@@ -149,8 +149,3 @@ LN0003  balance=0.00  version=2          ← stays newest ✅
 |---|---|---|
 | Message key = account number | One account is ordered **inside Kafka** | Upstream re-sending or replaying old messages (batch 2 is exactly that; a correct key does not help) |
 | Flink dedup by version | Duplicate and late old messages cannot overwrite newer data | Requires a **reliable version** in the message |
-
-## Try it yourself
-
-- Add a `LN0002` line with `version: 5` to `02-late-and-duplicate.txt`, send it, and check whether both collections are updated.
-- Change `ORDER BY version DESC` to `ORDER BY updated_at DESC`. What is the risk of using a time as the version? (Hint: two changes may fall in the same second.)

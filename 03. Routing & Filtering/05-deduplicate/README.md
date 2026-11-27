@@ -11,8 +11,6 @@ rf05.payment (P001 ×3, P002 ×2, P003, P004) ─► deduplicate ─► rf.rf05_
    (Kafka)                                                      (MongoDB, primary key txn_id)
 ```
 
-Reference: [Deduplicate events](https://developer.confluent.io/confluent-tutorials/deduplication/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -104,11 +102,6 @@ docker compose run --rm sql-client bin/sql-client.sh -f "/examples/03. Routing &
 ```
 
 7 messages, 4 left after deduplication.
-
-## Try it yourself
-
-- Append a P003 with an **earlier event time** to `payment.txt`, e.g. `"event_time":"2026-11-26 10:00:15"` and `"amount":70.00`. Run again (clear the data first, see the [top-level README](../README.md)) and check whether P003 in MongoDB was changed to this row. That is an "update".
-- Change `ASC` to `DESC` (keep the latest row), run again and compare.
 
 ## Does state grow forever?
 

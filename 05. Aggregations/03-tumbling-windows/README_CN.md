@@ -10,8 +10,6 @@
 ag03.txn ─► 按渠道、1 小时 TUMBLE 窗口 ─► agg.ag03_hourly_volume（MongoDB，每个渠道每小时一条文档）
 ```
 
-参考教程：[Tumbling windows](https://developer.confluent.io/confluent-tutorials/tumbling-windows/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -78,8 +76,3 @@ docker compose run --rm sql-client bin/sql-client.sh -f "/examples/05. Aggregati
 ```
 
 12:00–13:00 这个窗口（12:10 那笔 ATM 交易）没有输出：它还没有关闭。
-
-## 自己试试
-
-- 让 12 点的窗口关闭：在 Kafka UI 里往 `ag03.txn` 发一条 `{"txn_id":"T09","channel":"ATM","amount":1.00,"event_time":"2026-11-26 13:05:00"}`。
-- 把窗口长度改成 `INTERVAL '30' MINUTE`，先预测结果，再实际运行验证。

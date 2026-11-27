@@ -12,8 +12,6 @@ rf02.txn-time-deposit  (td_no, amount, action ...)       ──┼─► Flink �
 rf02.txn-loan          (loan_no, repay_amt ...)           ──┘                (source_system, account_no, amount, ccy, txn_type, event_time)
 ```
 
-参考教程：[Merge many streams into one](https://developer.confluent.io/confluent-tutorials/merging/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -42,7 +40,7 @@ FROM txn_loan;
 - **`'DEPOSIT' AS source_system`**：加一个常量列，标记数据来自哪个系统。
 - 贷款还款消息里**没有**币种和交易类型，用常量 `'SGD'`、`'REPAYMENT'` 补上。
 - 是 `UNION ALL`，不是 `UNION`：`UNION` 会去重，在流上需要把所有数据都存在状态里，开销很大，这里也不需要。
-- 另一种写法：分别写三条 `INSERT INTO txn_unified SELECT ...`，放进 `EXECUTE STATEMENT SET`，效果一样（Confluent 教程就是这样写的）。
+- 另一种写法：分别写三条 `INSERT INTO txn_unified SELECT ...`，放进 `EXECUTE STATEMENT SET`，效果一样。
 
 **主键为什么是三个字段**：`PRIMARY KEY (source_system, account_no, event_time)`
 
@@ -94,8 +92,3 @@ TIME_DEPOSIT  TD5002  20000.00  USD  MATURITY  2026-11-26 09:06:00
 ```
 
 **注意顺序**：`UNION ALL` 只负责合并，**不保证顺序**。三个 source 是并行读取的，谁先读到谁先写。上面的查询命令按 `_id` 排序，所以看不出写入顺序；去掉 `.sort({_id:1})` 再查，每次的顺序可能都不一样。
-
-## 自己试试
-
-- 给贷款的消息加一个 `ccy` 字段，然后修改 SQL，用消息里的币种代替常量 `'SGD'`。
-- 把主键改成只有 `account_no`，再往 `rf02.txn-deposit` 发一笔 A1001 的新交易，看看旧的那笔是不是被覆盖了。

@@ -17,8 +17,6 @@ Both mean 26 Nov 2026, 09:30:15 Singapore time. The job converts them into prope
 me02.txn ─► convert + derive ─► me.me02_txn_times (MongoDB, primary key txn_id)
 ```
 
-Reference: [Handle timestamps](https://developer.confluent.io/confluent-tutorials/timestamp-handling/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -117,8 +115,3 @@ Note how the two types are stored in MongoDB:
 - `ts_as400` (`TIMESTAMP`, no time zone) is stored with its local value as if it were UTC: 09:30:15Z.
 
 Use `TIMESTAMP_LTZ` when the data must be compared across time zones.
-
-## Try it yourself
-
-- Change `TO_TIMESTAMP_LTZ(epoch_ms, 3)` to `TO_TIMESTAMP_LTZ(epoch_ms, 0)` and see what date you get.
-- Change `table.local-time-zone` to `'UTC'` and compare `same_moment`.

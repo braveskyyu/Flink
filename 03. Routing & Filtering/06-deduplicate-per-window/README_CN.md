@@ -10,8 +10,6 @@
 rf06.low-balance (Kafka) ─► 按 1 小时窗口 + 账户去重 ─► rf.rf06_low_balance_notify (MongoDB，主键 acct_no + window_start)
 ```
 
-参考教程：[Deduplicate events per-time window](https://developer.confluent.io/confluent-tutorials/deduplication-windowed/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -103,10 +101,3 @@ A1002  window=2026-11-26T11:00:00.000Z  first_alert=2026-11-26T11:15:00.000Z  ba
 - 10 点窗口：A1001 的 3 条只保留了第一条（10:05）；A1002 一条。
 - 11 点窗口：A1001 的 2 条只保留了第一条（11:10）；A1002 一条。
 - **A1003（12:30）没有输出！** 它属于 12:00–13:00 这个窗口，这个窗口要等 watermark 到 13:00 才关闭。现在 watermark 只到 12:29:55（最后一条数据的 12:30 减去 5 秒）。在那之前，还可能来更多时间在 12:00 到 13:00 之间的 A1003 提醒，其中有的可能比 12:30 还早，所以 Flink 还不能确定这个小时里哪一条才是第一条。
-
-## 自己试试
-
-- 让 12 点窗口输出：在 Kafka UI 里往 `rf06.low-balance` 发一条时间在 13:00:05 之后的消息，例如：
-  `{"acct_no":"A9999","balance":1.00,"event_time":"2026-11-26 13:10:00"}`
-  这条消息让 watermark 超过 13:00，A1003 那条就会输出。这就是“数据推动时间前进”。
-- 把 `INTERVAL '1' HOUR` 改成 `INTERVAL '30' MINUTE`，预测一下会输出几条，再实际跑一次验证。

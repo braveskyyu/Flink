@@ -10,8 +10,6 @@
 me05.loan (LN0001: [T1, T2, T3]) ─► CROSS JOIN UNNEST ─► me.me05_tranche (LN0001-T1, LN0001-T2, LN0001-T3)
 ```
 
-Reference: [Expand arrays into rows per element](https://developer.confluent.io/confluent-tutorials/array-expansion/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -73,8 +71,3 @@ LN0002  T1  C1002  80000.00  DISBURSED
 ```
 
 3 messages became 4 documents. LN0003 has no tranches, so it produces none.
-
-## Try it yourself
-
-- Keep loans without tranches as well: replace `CROSS JOIN UNNEST(...) AS t (...)` with `LEFT JOIN UNNEST(l.tranches) AS t (tranche_no, amount, status) ON TRUE`. LN0003 then appears with NULL tranche fields; since `tranche_no` is part of the sink key, change the key to a non-NULL value, e.g. select `COALESCE(t.tranche_no, '-')`.
-- Count the tranches per loan instead: `CARDINALITY(l.tranches)`.

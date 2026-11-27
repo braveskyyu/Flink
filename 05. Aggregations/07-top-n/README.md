@@ -10,8 +10,6 @@
 ag07.card_txn ─► total per merchant ─► rank ─► agg.ag07_top_merchants (MongoDB, 3 documents: rank 1, 2, 3)
 ```
 
-Reference: [Top (or bottom) N events](https://developer.confluent.io/confluent-tutorials/top-N/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -87,8 +85,3 @@ docker exec kcat kcat -b broker:9092 -t ag07.card_txn -P -l "/examples/05. Aggre
 SHOPEE jumped to rank 2, NTUC moved down to 3, and GRAB dropped out of the top 3.
 
 **5. Stop the job**: Flink UI → `ag07-top-n` → Cancel Job
-
-## Try it yourself
-
-- Show the bottom 2 merchants: `ORDER BY total_spend ASC` and `rn <= 2`.
-- Rank by number of transactions instead of total spend.

@@ -149,8 +149,3 @@ LN0003  balance=0.00  version=2          ← 保持最新 ✅
 |---|---|---|
 | 消息 key = 账号 | 同一账号**在 Kafka 里**有序 | 上游本身重发、重放了旧消息（第二批就是这种情况，key 再对也没用） |
 | Flink 按 version 去重 | 重复、迟到的旧消息不会覆盖新数据 | 前提是消息里**有可靠的版本号** |
-
-## 自己试试
-
-- 在 `02-late-and-duplicate.txt` 里加一条 `LN0002` 的 `version: 5`，发送后看两个集合是不是都更新了。
-- 把 `ORDER BY version DESC` 改成 `ORDER BY updated_at DESC`，想一想：用时间做版本号有什么风险？（提示：两条变化可能落在同一秒里。）

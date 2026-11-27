@@ -12,8 +12,6 @@ rf02.txn-time-deposit  (td_no, amount, action ...)       ──┼─► Flink j
 rf02.txn-loan          (loan_no, repay_amt ...)           ──┘                (source_system, account_no, amount, ccy, txn_type, event_time)
 ```
 
-Reference: [Merge many streams into one](https://developer.confluent.io/confluent-tutorials/merging/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -94,8 +92,3 @@ All 5 transactions are present, in one format. One document looks like this:
 ```
 
 **About order**: `UNION ALL` only combines; it **does not guarantee order**. The three sources are read in parallel, and whichever is read first is written first. The query above sorts by `_id`, so the write order is not visible; without `.sort({_id:1})` the order may differ between runs.
-
-## Try it yourself
-
-- Add a `ccy` field to the loan messages, then change the SQL to use it instead of the constant `'SGD'`.
-- Change the primary key to `account_no` only, send a new A1001 transaction to `rf02.txn-deposit`, and check whether the old one was overwritten.

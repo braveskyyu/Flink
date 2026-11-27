@@ -12,8 +12,6 @@
 rf07.card-txn (Kafka) ─► MATCH_RECOGNIZE (per card: "small → large") ─► rf.rf07_card_testing_alert (MongoDB, primary key card_no + large_txn_id)
 ```
 
-Reference: [Pattern match with MATCH_RECOGNIZE](https://developer.confluent.io/confluent-tutorials/pattern-matching/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -123,9 +121,3 @@ Primary key `(card_no, large_txn_id)`: one card can match several times, each ti
 - Without CARD-E, the last message is CARD-B's 10:31 transaction and the watermark ends at **10:30:55**. CARD-A's match (10:00 and 10:03) is **still emitted**, because both are before 10:30:55. Only the 10:31 transaction stays unprocessed, which changes nothing here because it does not complete a match.
 
 In production data keeps flowing, so the watermark keeps moving.
-
-## Try it yourself
-
-- Allow other transactions between the small and large ones for CARD-D: use `PATTERN (S M* L)` and add `M AS M.amount <= 1000` to DEFINE. Run again; CARD-D should match too.
-- Change `WITHIN INTERVAL '10' MINUTE` to `'1' HOUR`. Does CARD-B match?
-- Remove the last line (CARD-E) from `card-txn.txt` and run again (clear the data first). CARD-A is still matched, as explained above. Then send `{"txn_id":"K011","card_no":"CARD-F","amount":1.00,"merchant":"SHOP","event_time":"2026-11-26 12:00:00"}` and `{"txn_id":"K012","card_no":"CARD-F","amount":5000.00,"merchant":"SHOP","event_time":"2026-11-26 12:02:00"}` from Kafka UI: this match is only emitted after one more, later message arrives.

@@ -10,8 +10,6 @@
 ag06.card_txn ─► 按卡片，在前 1 小时内 COUNT / SUM OVER ─► agg.ag06_txn_velocity（MongoDB，每笔交易一条文档）
 ```
 
-参考教程：[OVER aggregations](https://developer.confluent.io/confluent-tutorials/over-aggregations/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -87,8 +85,3 @@ K06  CARD-1  11:30  amount=20.00  count_1h=3  spend_1h=1000.00  high_velocity=fa
 - K05 是 CARD-1 在 1 小时内的第 4 笔交易（10:00、10:20、10:40、10:50），被标记出来。
 - K06 在 11:30，它的范围是 10:30–11:30，所以只算 K04、K05、K06。
 - CARD-2 的交易不会算进 CARD-1。
-
-## 自己试试
-
-- 把范围改成 `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`，对比 `count_1h`。
-- 加上 `AVG(amount) OVER w`，标记出远大于这张卡近期平均值的交易。

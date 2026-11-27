@@ -12,8 +12,6 @@ rf01.txn-all ─► Flink 作业 ──────┼─ channel = 'ONLINE' ─
  (Kafka)                        └─ 其它（兜底）       ─► rf.rf01_txn_other     (MongoDB)
 ```
 
-参考教程：[Split a stream into substreams](https://developer.confluent.io/confluent-tutorials/splitting/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -80,8 +78,3 @@ T006  GIRO  2300.00
 ```
 
 在 Flink UI 里点开作业图，可以看到 **1 个 source 分出 3 个 sink**。
-
-## 自己试试
-
-- 在数据里加一笔 `"channel":null` 的交易，确认它进了 `rf01_txn_other`。
-- 把 `txn_other` 那条 INSERT 删掉再跑一次（先按[顶层 README](../README_CN.md) 清空数据），看看 BRANCH 和 GIRO 的交易去哪了（答案：哪都没去，被丢掉了）。

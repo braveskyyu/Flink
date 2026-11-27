@@ -10,8 +10,6 @@
 ag08.card_txn ─► spend per merchant per hour ─► rank within each hour ─► agg.ag08_hourly_top_merchants (MongoDB, 2 documents per hour)
 ```
 
-Reference: [Top (or bottom) N events per-time window](https://developer.confluent.io/confluent-tutorials/windowed-top-N/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -83,8 +81,3 @@ Input per hour: 10:00–11:00 NTUC 230, GRAB 100, APPLE 50; 11:00–12:00 APPLE 
 ```
 
 APPLE is third in the first hour but first in the second: each hour is ranked on its own. The 12:00–13:00 hour is still open.
-
-## Try it yourself
-
-- Show only the single top merchant per hour (`rn = 1`).
-- Use 30-minute windows and compare.

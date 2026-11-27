@@ -10,8 +10,6 @@
 ag05.card_txn ─► CUMULATE: step 1 hour, max 1 day ─► agg.ag05_daily_spend (MongoDB, one document per card per hourly step)
 ```
 
-Reference: [Cumulating windows](https://developer.confluent.io/confluent-tutorials/cumulating-windows/flinksql/)
-
 ## Files
 
 | File | Purpose |
@@ -89,8 +87,3 @@ CARD-2  00:00-13:00  spent_so_far=200.00  over_limit=false
 - CARD-1 crossed the limit in the 11:00–12:00 hour; the 12:00 report flags it.
 - Steps before a card's first transaction of the day produce no row for it (CARD-2 starts at 11:00).
 - The 13:00–14:00 step is still open.
-
-## Try it yourself
-
-- Change the step to `INTERVAL '30' MINUTE` and compare.
-- Add a transaction on the next day and see the total restart from zero.

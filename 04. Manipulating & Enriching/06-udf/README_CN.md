@@ -10,8 +10,6 @@
 me06.customer ─► mask_account(acct_no, 4)、mask_account(mobile, 3) ─► me.me06_customer_masked（MongoDB，主键 customer_id）
 ```
 
-参考教程：[UDFs in Confluent Cloud](https://developer.confluent.io/confluent-tutorials/vscode-udfs/)。那个教程部署到 Confluent Cloud；这里在本地 Flink 集群上实现同样的思路。
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -86,8 +84,3 @@ C1003  Raj Kumar  acct=AB  mobile=null
 ```
 
 - C1003 的账号 `AB` 不足 4 位，所以原样保留；它的手机号是 NULL，所以结果也是 NULL。
-
-## 自己试试
-
-- 把遮盖字符改成 `X`，重新编译 jar（第 1 步），Cancel 作业后重新提交。
-- 再加一个 `eval(String value)` 方法，默认保留 4 位，这样 `mask_account(acct_no)` 也能用。

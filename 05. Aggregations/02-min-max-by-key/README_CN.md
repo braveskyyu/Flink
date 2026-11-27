@@ -10,8 +10,6 @@
 ag02.txn ─► GROUP BY acct_no：MIN / MAX ─► agg.ag02_txn_min_max（MongoDB，每个账户一条文档）
 ```
 
-参考教程：[Min or max field value by key](https://developer.confluent.io/confluent-tutorials/aggregating-minmax/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -61,8 +59,3 @@ A1003  min=75.00  max=75.00  count=1
 ```
 
 A1003 只有一笔交易，所以最小值和最大值相同。
-
-## 自己试试
-
-- 在 Kafka UI 里往 `ag02.txn` 发一条 `{"txn_id":"T07","acct_no":"A1001","amount":5000.00}`，确认 A1001 的 `max` 变了。
-- 加一列 `MAX(amount) - MIN(amount) AS spread`。

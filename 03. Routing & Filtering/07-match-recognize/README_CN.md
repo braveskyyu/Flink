@@ -12,8 +12,6 @@
 rf07.card-txn (Kafka) ─► MATCH_RECOGNIZE（按卡找“小额 → 大额”）─► rf.rf07_card_testing_alert (MongoDB，主键 card_no + large_txn_id)
 ```
 
-参考教程：[Pattern match with MATCH_RECOGNIZE](https://developer.confluent.io/confluent-tutorials/pattern-matching/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -123,9 +121,3 @@ docker compose run --rm sql-client bin/sql-client.sh -f "/examples/03. Routing &
 - 去掉 CARD-E 后，最后一条变成 CARD-B 在 10:31 的交易，watermark 最终到 **10:30:55**。CARD-A 的匹配（10:00 和 10:03）**照样会输出**，因为两笔都早于 10:30:55。只有 10:31 那笔没被处理，但它本来就凑不成匹配，所以结果不受影响。
 
 实际生产环境里数据源源不断，watermark 会一直往前走。
-
-## 自己试试
-
-- 把 CARD-D 的模式改成允许中间夹交易：`PATTERN (S M* L)`，然后在 DEFINE 里加上 `M AS M.amount <= 1000`。重新跑一次，CARD-D 应该也会命中。
-- 把 `WITHIN INTERVAL '10' MINUTE` 改成 `'1' HOUR`，CARD-B 会不会命中？
-- 去掉 `card-txn.txt` 里最后一行 CARD-E，重新跑（先清空数据）。CARD-A 照样会命中，原因见上一节。然后在 Kafka UI 里发 `{"txn_id":"K011","card_no":"CARD-F","amount":1.00,"merchant":"SHOP","event_time":"2026-11-26 12:00:00"}` 和 `{"txn_id":"K012","card_no":"CARD-F","amount":5000.00,"merchant":"SHOP","event_time":"2026-11-26 12:02:00"}`：这次匹配要等再来一条时间更晚的数据之后才会输出。

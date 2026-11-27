@@ -12,8 +12,6 @@ me01.txn（到达顺序：T1 T3 T2 T5 T4 T6 T0）─► ORDER BY event_time ─�
 
 输出写到 **Kafka topic**，不写 MongoDB：顺序是“流”的属性，集合里的文档本身没有顺序。
 
-参考教程：[Sort events](https://developer.confluent.io/confluent-tutorials/sorting/flinksql/)
-
 ## 文件说明
 
 | 文件 | 作用 |
@@ -98,8 +96,3 @@ docker exec kcat kcat -b broker:9092 -t me01.txn-sorted -C -e -q
 ```
 
 T1–T5 按事件时间顺序输出。T6 还没输出（watermark 在 10:20），T0 因为迟到被丢弃。
-
-## 自己试试
-
-- 在 Kafka UI 里往 `me01.txn` 发一条 `{"txn_id":"T7","acct_no":"A1001","amount":700,"event_time":"2026-11-26 11:00:00"}`。watermark 会推到 10:50，T6 就会被输出。
-- 把 watermark 改成 `- INTERVAL '61' MINUTE` 再跑一次（先按 [04 总览](../README_CN.md) 清空数据）。这次发完 7 条测试数据后**什么都不会输出**：watermark 只到 09:29（10:30 − 61 分钟），比所有交易都早。然后往 `me01.txn` 再发一条 `{"txn_id":"T8","acct_no":"A1001","amount":800,"event_time":"2026-11-26 11:40:00"}`：watermark 推到 10:39，T0–T6 按顺序全部输出，T0 排在最前面，因为这次 T0（09:30）没有迟到。允许的延迟越大，能容忍的迟到越多，但结果要等得越久。
