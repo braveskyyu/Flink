@@ -1,0 +1,4 @@
+{"txn_id":"M1","amount":200.00,"attrs":{"channel":"ATM","terminal_id":"ATM-0101","city":"Singapore"}}
+{"txn_id":"M2","amount":89.90,"attrs":{"channel":"ONLINE","merchant":"BOOKSHOP","ip_country":"SG"}}
+{"txn_id":"M3","amount":1500.00,"attrs":{"channel":"POS","terminal_id":"POS-7788","city":"Kuala Lumpur","mcc":"5732"}}
+{"txn_id":"M4","amount":50.00,"attrs":{"channel":"ATM","terminal_id":"ATM-0202"}}

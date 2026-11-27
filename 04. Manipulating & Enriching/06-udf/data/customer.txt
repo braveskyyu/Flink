@@ -1,0 +1,3 @@
+{"customer_id":"C1001","name":"Tan Ah Kow","acct_no":"3011234567","mobile":"+6591234567"}
+{"customer_id":"C1002","name":"Siti Aminah","acct_no":"3019876543","mobile":"+6598765432"}
+{"customer_id":"C1003","name":"Raj Kumar","acct_no":"AB","mobile":null}

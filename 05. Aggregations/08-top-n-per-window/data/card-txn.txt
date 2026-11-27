@@ -1,0 +1,8 @@
+{"txn_id":"K01","merchant":"GRAB","amount":100.00,"event_time":"2026-11-26 10:05:00"}
+{"txn_id":"K02","merchant":"NTUC","amount":200.00,"event_time":"2026-11-26 10:15:00"}
+{"txn_id":"K03","merchant":"APPLE","amount":50.00,"event_time":"2026-11-26 10:30:00"}
+{"txn_id":"K04","merchant":"NTUC","amount":30.00,"event_time":"2026-11-26 10:45:00"}
+{"txn_id":"K05","merchant":"APPLE","amount":999.00,"event_time":"2026-11-26 11:10:00"}
+{"txn_id":"K06","merchant":"GRAB","amount":20.00,"event_time":"2026-11-26 11:20:00"}
+{"txn_id":"K07","merchant":"SHOPEE","amount":300.00,"event_time":"2026-11-26 11:50:00"}
+{"txn_id":"K08","merchant":"GRAB","amount":15.00,"event_time":"2026-11-26 12:10:00"}

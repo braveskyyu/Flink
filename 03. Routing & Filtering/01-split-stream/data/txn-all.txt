@@ -1,0 +1,6 @@
+{"txn_id":"T001","acct_no":"A1001","channel":"ATM","amount":200.00,"ccy":"SGD","event_time":"2026-11-26 09:00:00"}
+{"txn_id":"T002","acct_no":"A1002","channel":"ONLINE","amount":1500.00,"ccy":"SGD","event_time":"2026-11-26 09:01:00"}
+{"txn_id":"T003","acct_no":"A1001","channel":"BRANCH","amount":50000.00,"ccy":"SGD","event_time":"2026-11-26 09:02:00"}
+{"txn_id":"T004","acct_no":"A1003","channel":"ONLINE","amount":88.50,"ccy":"USD","event_time":"2026-11-26 09:03:00"}
+{"txn_id":"T005","acct_no":"A1002","channel":"ATM","amount":100.00,"ccy":"SGD","event_time":"2026-11-26 09:04:00"}
+{"txn_id":"T006","acct_no":"A1004","channel":"GIRO","amount":2300.00,"ccy":"SGD","event_time":"2026-11-26 09:05:00"}

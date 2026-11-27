@@ -1,0 +1,2 @@
+{"acct_no":"A1001","txn_amt":200.00,"ccy":"SGD","txn_code":"WITHDRAWAL","event_time":"2026-11-26 09:00:00"}
+{"acct_no":"A1002","txn_amt":1500.00,"ccy":"SGD","txn_code":"DEPOSIT","event_time":"2026-11-26 09:05:00"}

@@ -1,0 +1,2 @@
+{"td_no":"TD5001","amount":100000.00,"ccy":"SGD","action":"PLACEMENT","event_time":"2026-11-26 09:01:00"}
+{"td_no":"TD5002","amount":20000.00,"ccy":"USD","action":"MATURITY","event_time":"2026-11-26 09:06:00"}

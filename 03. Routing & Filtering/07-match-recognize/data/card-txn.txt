@@ -1,0 +1,10 @@
+{"txn_id":"K001","card_no":"CARD-A","amount":1.00,"merchant":"ONLINE-SHOP-X","event_time":"2026-11-26 10:00:00"}
+{"txn_id":"K002","card_no":"CARD-B","amount":1.00,"merchant":"ONLINE-SHOP-Y","event_time":"2026-11-26 10:01:00"}
+{"txn_id":"K003","card_no":"CARD-A","amount":2500.00,"merchant":"ELECTRONICS","event_time":"2026-11-26 10:03:00"}
+{"txn_id":"K004","card_no":"CARD-C","amount":50.00,"merchant":"SUPERMARKET","event_time":"2026-11-26 10:04:00"}
+{"txn_id":"K005","card_no":"CARD-D","amount":2.00,"merchant":"ONLINE-SHOP-X","event_time":"2026-11-26 10:05:00"}
+{"txn_id":"K006","card_no":"CARD-C","amount":3000.00,"merchant":"JEWELLERY","event_time":"2026-11-26 10:06:00"}
+{"txn_id":"K007","card_no":"CARD-D","amount":20.00,"merchant":"CAFE","event_time":"2026-11-26 10:07:00"}
+{"txn_id":"K008","card_no":"CARD-D","amount":1500.00,"merchant":"ELECTRONICS","event_time":"2026-11-26 10:08:00"}
+{"txn_id":"K009","card_no":"CARD-B","amount":2000.00,"merchant":"ELECTRONICS","event_time":"2026-11-26 10:31:00"}
+{"txn_id":"K010","card_no":"CARD-E","amount":30.00,"merchant":"CAFE","event_time":"2026-11-26 11:00:00"}

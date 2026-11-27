@@ -1,0 +1,7 @@
+{"txn_id":"P001","acct_no":"A1001","amount":100.00,"event_time":"2026-11-26 10:00:00"}
+{"txn_id":"P002","acct_no":"A1002","amount":250.00,"event_time":"2026-11-26 10:00:10"}
+{"txn_id":"P001","acct_no":"A1001","amount":100.00,"event_time":"2026-11-26 10:00:00"}
+{"txn_id":"P003","acct_no":"A1001","amount":75.50,"event_time":"2026-11-26 10:00:20"}
+{"txn_id":"P002","acct_no":"A1002","amount":250.00,"event_time":"2026-11-26 10:00:10"}
+{"txn_id":"P001","acct_no":"A1001","amount":100.00,"event_time":"2026-11-26 10:00:00"}
+{"txn_id":"P004","acct_no":"A1003","amount":3000.00,"event_time":"2026-11-26 10:00:30"}

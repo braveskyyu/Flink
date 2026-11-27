@@ -1,0 +1,6 @@
+{"update_id":"U1","acct_no":"A1001","balance":5000.00,"event_time":"2026-11-26 10:00:00"}
+{"update_id":"U2","acct_no":"A1002","balance":800.00,"event_time":"2026-11-26 10:05:00"}
+{"update_id":"U3","acct_no":"A1001","balance":4200.00,"event_time":"2026-11-26 10:10:00"}
+{"update_id":"U4","acct_no":"A1001","balance":300.00,"event_time":"2026-11-26 10:20:00"}
+{"update_id":"U5","acct_no":"A1002","balance":900.00,"event_time":"2026-11-26 10:30:00"}
+{"update_id":"U6","acct_no":"A9999","balance":0.00,"event_time":"2026-11-26 11:00:00"}

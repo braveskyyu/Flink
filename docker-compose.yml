@@ -1,0 +1,109 @@
+# Local environment for the Flink SQL examples: Kafka, Flink, MongoDB, kcat and Kafka UI.
+#
+# Run from this folder:
+#   Start:             docker compose up -d --build
+#   Flink SQL client:  docker compose run --rm sql-client
+#   Stop:              docker compose stop
+#   Remove + data:     docker compose down -v
+#
+# Flink UI: http://localhost:8081   Kafka UI: http://localhost:8080   MongoDB: mongodb://localhost:27017
+
+name: flink-sql-examples
+
+x-flink-image: &flink-image
+  build: ./docker/flink
+  image: flink-sql-examples/flink:1.20.2
+
+services:
+  broker:
+    image: apache/kafka:4.0.0
+    container_name: broker
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://localhost:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://broker:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+
+  # Command-line Kafka client; the examples folder is mounted at /examples so it can send the test data files
+  kcat:
+    image: edenhill/kcat:1.7.1
+    container_name: kcat
+    entrypoint: ["/bin/sh", "-c", "while true; do sleep 3600; done"]
+    volumes:
+      - ./:/examples:ro
+
+  jobmanager:
+    <<: *flink-image
+    command: jobmanager
+    ports:
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - flink_data:/tmp/
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: jobmanager
+        state.backend: hashmap
+        state.checkpoints.dir: file:///tmp/flink-checkpoints
+
+  taskmanager:
+    <<: *flink-image
+    command: taskmanager
+    depends_on:
+      - jobmanager
+    volumes:
+      - flink_data:/tmp/
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 3
+        state.backend: hashmap
+        state.checkpoints.dir: file:///tmp/flink-checkpoints
+
+  # Started on demand with "docker compose run --rm sql-client ..."; the examples folder is mounted at /examples
+  sql-client:
+    <<: *flink-image
+    command: bin/sql-client.sh
+    profiles: ["client"]
+    depends_on:
+      - jobmanager
+    volumes:
+      - ./:/examples:ro
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: jobmanager
+        rest.address: jobmanager
+
+  mongo:
+    image: mongo:8.0
+    container_name: mongo
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  # Web UI for browsing Kafka topics and messages
+  kafka-ui:
+    image: ghcr.io/kafbat/kafka-ui:latest
+    container_name: kafka-ui
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - broker
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: broker:9092
+
+volumes:
+  flink_data:
+  mongo_data:

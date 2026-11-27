@@ -1,0 +1,5 @@
+{"txn_id":"K01","card_no":"CARD-1","amount":100.00,"event_time":"2026-11-26 10:10:00"}
+{"txn_id":"K02","card_no":"CARD-2","amount":500.00,"event_time":"2026-11-26 10:20:00"}
+{"txn_id":"K03","card_no":"CARD-1","amount":200.00,"event_time":"2026-11-26 10:40:00"}
+{"txn_id":"K04","card_no":"CARD-1","amount":50.00,"event_time":"2026-11-26 11:10:00"}
+{"txn_id":"K05","card_no":"CARD-9","amount":1.00,"event_time":"2026-11-26 12:40:00"}

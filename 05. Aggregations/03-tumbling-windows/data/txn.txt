@@ -1,0 +1,8 @@
+{"txn_id":"T01","channel":"ATM","amount":100.00,"event_time":"2026-11-26 10:05:00"}
+{"txn_id":"T02","channel":"ONLINE","amount":250.00,"event_time":"2026-11-26 10:20:00"}
+{"txn_id":"T03","channel":"ATM","amount":300.00,"event_time":"2026-11-26 10:40:00"}
+{"txn_id":"T04","channel":"ONLINE","amount":50.00,"event_time":"2026-11-26 10:55:00"}
+{"txn_id":"T05","channel":"ATM","amount":200.00,"event_time":"2026-11-26 11:10:00"}
+{"txn_id":"T06","channel":"ONLINE","amount":400.00,"event_time":"2026-11-26 11:30:00"}
+{"txn_id":"T07","channel":"ONLINE","amount":100.00,"event_time":"2026-11-26 11:45:00"}
+{"txn_id":"T08","channel":"ATM","amount":60.00,"event_time":"2026-11-26 12:10:00"}

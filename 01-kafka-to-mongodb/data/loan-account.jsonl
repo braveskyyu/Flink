@@ -1,0 +1,5 @@
+{"acct_no":"LN0001","customer_id":"C1001","loan_type":"housing","ccy":"SGD","principal_amt":500000.00,"outstanding_bal":420000.00,"status":"ACTIVE","updated_at":"2026-11-25 09:00:00"}
+{"acct_no":"LN0002","customer_id":"C1002","loan_type":"car","ccy":"SGD","principal_amt":80000.00,"outstanding_bal":30000.00,"status":"ACTIVE","updated_at":"2026-11-25 09:01:00"}
+{"acct_no":"LN0003","customer_id":"C1003","loan_type":"personal","ccy":"USD","principal_amt":20000.00,"outstanding_bal":0.00,"status":"CLOSED","updated_at":"2026-11-25 09:02:00"}
+{"acct_no":"LN9999","customer_id":"C9999","loan_type":"housing","ccy":"SGD","principal_amt":1.00,"outstanding_bal":1.00,"status":"TEST","updated_at":"2026-11-25 09:03:00"}
+this is not json

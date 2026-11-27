@@ -1,0 +1,6 @@
+LN0001|{"acct_no":"LN0001","customer_id":"C1001","ccy":"SGD","outstanding_bal":420000.00,"status":"ACTIVE","version":1,"updated_at":"2026-11-25 09:00:00"}
+LN0002|{"acct_no":"LN0002","customer_id":"C1002","ccy":"SGD","outstanding_bal":30000.00,"status":"ACTIVE","version":1,"updated_at":"2026-11-25 09:01:00"}
+LN0003|{"acct_no":"LN0003","customer_id":"C1003","ccy":"USD","outstanding_bal":5000.00,"status":"ACTIVE","version":1,"updated_at":"2026-11-25 09:02:00"}
+LN0001|{"acct_no":"LN0001","customer_id":"C1001","ccy":"SGD","outstanding_bal":415000.00,"status":"ACTIVE","version":2,"updated_at":"2026-11-25 10:00:00"}
+LN0003|{"acct_no":"LN0003","customer_id":"C1003","ccy":"USD","outstanding_bal":0.00,"status":"CLOSED","version":2,"updated_at":"2026-11-25 10:30:00"}
+LN0001|{"acct_no":"LN0001","customer_id":"C1001","ccy":"SGD","outstanding_bal":410000.00,"status":"ACTIVE","version":3,"updated_at":"2026-11-25 11:00:00"}

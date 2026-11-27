@@ -1,0 +1,196 @@
+<p align="right"><b>English</b> | <a href="README_CN.md">中文</a></p>
+
+# Flink SQL Examples: Kafka → Flink → MongoDB
+
+Hands-on Flink SQL examples built around banking-style data. Each example reads events from Kafka, processes them with a Flink SQL job, and writes the result to MongoDB. Every example comes with its own test data, the job's SQL with comments, and a README with step-by-step commands and the expected result.
+
+```
+test data ─(kcat)─► Kafka topic ─► Flink SQL job ─► MongoDB
+```
+
+The project is self-contained: one `docker compose` command starts everything the examples need.
+
+## Read the READMEs with Markdown Viewer
+
+**All README files in this project (`README.md` and `README_CN.md`) are written to be read in Chrome with the Markdown Viewer extension.** It renders them straight from your disk, with working links between pages and a GitHub-like layout. Set it up once:
+
+1. Install **[Markdown Viewer](https://chromewebstore.google.com/detail/markdown-viewer/ckkdlimhmcjmikdlpkmbgfkaikojcbjk)** from the Chrome Web Store → **Add to Chrome**.
+2. Allow it to open local files: go to `chrome://extensions`, click **Details** under Markdown Viewer, and turn on **Allow access to file URLs**.
+3. Open this README in Chrome, e.g. drag `README.md` into a Chrome window, or enter its path in the address bar (`file:///C:/.../examples/README.md`).
+4. Click the extension's **m** icon → **THEME** tab, and set:
+   - theme: **GITHUB**
+   - width: **FULL** (uses the whole window, so wide tables and commands fit)
+
+<img src="docs/images/markdown-viewer-settings.png" alt="Markdown Viewer settings: THEME tab, GITHUB theme, FULL width" width="420">
+
+## What's inside
+
+| Example | What you learn |
+|---|---|
+| [01 – Kafka → MongoDB](01-kafka-to-mongodb/README.md) | The basic pipeline: Kafka source table, MongoDB sink table, `INSERT INTO … SELECT`, upsert by primary key |
+| [02 – Key ordering and dedup](02-key-ordering-and-dedup/README.md) | Message keys and partitions, ordering per key, keeping only the newest version (Top-N) |
+| [03 – Routing & Filtering](03.%20Routing%20%26%20Filtering/README.md) | Seven routing and filtering patterns, listed below |
+| [04 – Manipulating & Enriching](04.%20Manipulating%20%26%20Enriching/README.md) | Six transformation patterns, listed below |
+| [05 – Aggregations](05.%20Aggregations/README.md) | Eight aggregation patterns, listed below |
+
+**03 – Routing & Filtering** contains:
+
+| Case | What you learn |
+|---|---|
+| [01 – Split a stream](03.%20Routing%20%26%20Filtering/01-split-stream/README.md) | One stream into several with `EXECUTE STATEMENT SET` |
+| [02 – Merge streams](03.%20Routing%20%26%20Filtering/02-merge-streams/README.md) | Several differently-shaped streams into one with `UNION ALL` |
+| [03 – Interval join](03.%20Routing%20%26%20Filtering/03-interval-join/README.md) | Joining two streams within a time range; event time and watermarks |
+| [04 – Filter](03.%20Routing%20%26%20Filtering/04-filter/README.md) | `WHERE`, `IN`, `LIKE`, and NULL handling with `COALESCE` |
+| [05 – Deduplicate](03.%20Routing%20%26%20Filtering/05-deduplicate/README.md) | Removing repeated events with `ROW_NUMBER() … WHERE rn = 1` |
+| [06 – Deduplicate per window](03.%20Routing%20%26%20Filtering/06-deduplicate-per-window/README.md) | Tumbling windows (`TUMBLE`) combined with deduplication |
+| [07 – MATCH_RECOGNIZE](03.%20Routing%20%26%20Filtering/07-match-recognize/README.md) | Detecting a sequence of events (pattern matching) |
+
+**04 – Manipulating & Enriching** contains:
+
+| Case | What you learn |
+|---|---|
+| [01 – Sort events](04.%20Manipulating%20%26%20Enriching/01-sort-events/README.md) | Re-ordering out-of-order events by event time |
+| [02 – Handle timestamps](04.%20Manipulating%20%26%20Enriching/02-handle-timestamps/README.md) | Epoch and AS400 `CYYMMDD` dates; `TIMESTAMP` vs `TIMESTAMP_LTZ`; time zones |
+| [03 – Fetch prior events](04.%20Manipulating%20%26%20Enriching/03-fetch-prior-events/README.md) | The previous event of the same key with `LAG` |
+| [04 – Handle maps](04.%20Manipulating%20%26%20Enriching/04-handle-maps/README.md) | `MAP` columns, key access, `MAP_KEYS`, building maps |
+| [05 – Expand arrays](04.%20Manipulating%20%26%20Enriching/05-expand-arrays/README.md) | One row per array element with `CROSS JOIN UNNEST` |
+| [06 – UDF](04.%20Manipulating%20%26%20Enriching/06-udf/README.md) | Writing, building and using a Java user-defined function |
+
+**05 – Aggregations** contains:
+
+| Case | What you learn |
+|---|---|
+| [01 – Count by key](05.%20Aggregations/01-count-by-key/README.md) | Continuously updated `GROUP BY` results |
+| [02 – Min / max by key](05.%20Aggregations/02-min-max-by-key/README.md) | `MIN` / `MAX` per key |
+| [03 – Tumbling windows](05.%20Aggregations/03-tumbling-windows/README.md) | Fixed, non-overlapping windows with `TUMBLE` |
+| [04 – Hopping windows](05.%20Aggregations/04-hopping-windows/README.md) | Overlapping windows with `HOP` |
+| [05 – Cumulating windows](05.%20Aggregations/05-cumulating-windows/README.md) | Running totals per period with `CUMULATE` |
+| [06 – OVER aggregations](05.%20Aggregations/06-over-aggregations/README.md) | An aggregate over the preceding time range, for every event |
+| [07 – Top-N](05.%20Aggregations/07-top-n/README.md) | A continuously updated ranking |
+| [08 – Top-N per window](05.%20Aggregations/08-top-n-per-window/README.md) | A ranking per time window |
+
+**Suggested order**: 01 → 02 → 03 → 04 → 05. Each project's overview suggests an order for its own cases.
+
+## Project layout
+
+```
+examples/
+├── docker-compose.yml          # Kafka, Flink, MongoDB, kcat, Kafka UI
+├── docker/flink/Dockerfile     # Flink 1.20 image with the Kafka and MongoDB SQL connectors
+├── docs/images/                # screenshots used in the READMEs
+├── 01-kafka-to-mongodb/
+├── 02-key-ordering-and-dedup/
+├── 03. Routing & Filtering/
+├── 04. Manipulating & Enriching/
+└── 05. Aggregations/
+```
+
+Each example folder contains `job.sql` (the Flink SQL job), `data/` (test messages) and its README. The UDF case (04-06) also has a `udf/` folder with the Java source and a Dockerfile that builds the jar.
+
+## Installation
+
+### Prerequisites
+
+- **Docker Desktop** (with Docker Compose v2)
+- **Google Chrome** with the **Markdown Viewer** extension, to read the READMEs (see [Read the READMEs with Markdown Viewer](#read-the-readmes-with-markdown-viewer))
+- Optional: **MongoDB Compass**, to browse the results
+- About 3 GB of free disk space for the images
+
+All commands are run from **this folder** (the one that contains `docker-compose.yml`). They are written for **Windows PowerShell**; see [Running on macOS / Linux](#running-on-macos--linux) for the one difference.
+
+### Start the environment
+
+```powershell
+docker compose up -d --build
+```
+
+The first start builds the Flink image (downloading the two connector jars from Maven Central) and pulls the other images, which takes a few minutes.
+
+### Check that it works
+
+```powershell
+docker compose ps
+```
+
+You should see `broker`, `kcat`, `mongo`, `kafka-ui`, `jobmanager` and `taskmanager` running.
+
+| Tool | Address | What it shows |
+|---|---|---|
+| Flink Web UI | <http://localhost:8081> | Running jobs; should show 1 TaskManager with 3 slots |
+| Kafka UI | <http://localhost:8080> | Topics and messages |
+| MongoDB | `mongodb://localhost:27017` | Results (connect with Compass, or use `mongosh` in the `mongo` container) |
+
+### Stop or remove the environment
+
+Stop the containers (data is kept):
+
+```powershell
+docker compose stop
+```
+
+Remove the containers **and all data** (Kafka topics, MongoDB data, Flink checkpoints):
+
+```powershell
+docker compose down -v
+```
+
+### What runs where
+
+| Container | Purpose |
+|---|---|
+| `broker` | Kafka 4.0 broker, reachable inside the Docker network as `broker:9092` |
+| `kcat` | Command-line Kafka client; this folder is mounted at `/examples`, so it can send the test data files |
+| `jobmanager`, `taskmanager` | Flink 1.20 cluster with 3 task slots |
+| `sql-client` | Flink SQL client, started on demand with `docker compose run --rm sql-client ...`; this folder is mounted at `/examples` |
+| `mongo` | MongoDB 8.0, reachable as `mongo:27017` inside the network and `localhost:27017` from your machine |
+| `kafka-ui` | Kafka web UI on <http://localhost:8080> |
+
+## How every example runs
+
+Each example README has the exact commands. They always follow the same 4 steps:
+
+1. **Send test data to Kafka** with kcat, which reads the file from the mounted folder:
+   ```powershell
+   docker exec kcat kcat -b broker:9092 -t loan-account -P -l "/examples/01-kafka-to-mongodb/data/loan-account.jsonl"
+   ```
+2. **Submit the Flink SQL job**:
+   ```powershell
+   docker compose run --rm sql-client bin/sql-client.sh -f /examples/01-kafka-to-mongodb/job.sql
+   ```
+3. **Check the result in MongoDB**, with Compass or with `mongosh`:
+   ```powershell
+   'db.getSiblingDB("bank").loan_account.find().forEach(d => printjson(d))' | docker exec -i mongo mongosh --quiet
+   ```
+4. **Stop the job** in the Flink Web UI (open the job → **Cancel Job**).
+
+> ⚠️ The Flink cluster has **3 slots** and every running job uses one. Cancel jobs you no longer need; otherwise new jobs stay in CREATED / SCHEDULED.
+
+To explore interactively, start the SQL client without `-f`:
+
+```powershell
+docker compose run --rm sql-client
+```
+
+## Running on macOS / Linux
+
+The commands are the same, except for the MongoDB queries, which pipe a PowerShell string into `mongosh`. In bash / zsh, put `echo` in front:
+
+```bash
+echo 'db.getSiblingDB("bank").loan_account.find().forEach(d => printjson(d))' | docker exec -i mongo mongosh --quiet
+```
+
+## Versions
+
+| Component | Version |
+|---|---|
+| Apache Flink | 1.20.2 |
+| Flink Kafka SQL connector | 3.4.0-1.20 (built into the Flink image) |
+| Flink MongoDB SQL connector | 2.0.0-1.20.0 (built into the Flink image) |
+| Apache Kafka | 4.0.0 |
+| MongoDB | 8.0 |
+
+## Further reading
+
+- [Apache Flink 101](https://developer.confluent.io/courses/apache-flink/intro/) – a short video course on Flink concepts
+- [Learn Flink: Hands-On Training](https://nightlies.apache.org/flink/flink-docs-stable/docs/learn-flink/overview/) – official Flink training
+- [Confluent Flink SQL tutorials](https://developer.confluent.io/tutorials/#flink) – more Flink SQL patterns

@@ -1,0 +1,2 @@
+{"txn_id":"T07","acct_no":"A1002","amount":100.00}
+{"txn_id":"T08","acct_no":"A1004","amount":500.00}

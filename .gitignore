@@ -1,0 +1,8 @@
+# Build output of the UDF example (created by "docker build --output ...")
+**/udf/target/
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

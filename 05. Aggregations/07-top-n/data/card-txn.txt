@@ -1,0 +1,9 @@
+{"txn_id":"K01","merchant":"GRAB","amount":50.00}
+{"txn_id":"K02","merchant":"NTUC","amount":120.00}
+{"txn_id":"K03","merchant":"APPLE","amount":999.00}
+{"txn_id":"K04","merchant":"GRAB","amount":30.00}
+{"txn_id":"K05","merchant":"SHOPEE","amount":40.00}
+{"txn_id":"K06","merchant":"NTUC","amount":80.00}
+{"txn_id":"K07","merchant":"STARBUCKS","amount":12.00}
+{"txn_id":"K08","merchant":"GRAB","amount":20.00}
+{"txn_id":"K09","merchant":"SHOPEE","amount":45.00}

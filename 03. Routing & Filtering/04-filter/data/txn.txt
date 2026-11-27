@@ -1,0 +1,6 @@
+{"txn_id":"T101","acct_no":"A1001","channel":"ONLINE","amount":15000.00,"ccy":"SGD","remark":"rent","event_time":"2026-11-26 09:00:00"}
+{"txn_id":"T102","acct_no":"A1002","channel":"ATM","amount":20000.00,"ccy":"SGD","remark":null,"event_time":"2026-11-26 09:01:00"}
+{"txn_id":"T103","acct_no":"A1003","channel":"BRANCH","amount":9999.99,"ccy":"SGD","remark":"car","event_time":"2026-11-26 09:02:00"}
+{"txn_id":"T104","acct_no":"A1004","channel":"ONLINE","amount":50000.00,"ccy":"USD","remark":"invest","event_time":"2026-11-26 09:03:00"}
+{"txn_id":"T105","acct_no":"A1005","channel":"BRANCH","amount":120000.00,"ccy":"SGD","remark":null,"event_time":"2026-11-26 09:04:00"}
+{"txn_id":"T106","acct_no":"A1006","channel":"ONLINE","amount":30000.00,"ccy":"SGD","remark":"UAT TEST","event_time":"2026-11-26 09:05:00"}

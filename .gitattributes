@@ -1,0 +1,4 @@
+# Keep LF line endings on every platform (data files and SQL are read inside Linux containers)
+* text=auto eol=lf
+*.png binary
+*.jar binary

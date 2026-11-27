@@ -1,0 +1,196 @@
+<p align="right"><a href="README.md">English</a> | <b>中文</b></p>
+
+# Flink SQL 示例：Kafka → Flink → MongoDB
+
+一组可以动手运行的 Flink SQL 示例，使用银行场景的数据。每个示例都从 Kafka 读取事件，用 Flink SQL 作业处理，再把结果写入 MongoDB。每个示例都附带测试数据、带注释的 SQL 作业，以及一份写明每一步命令和预期结果的 README。
+
+```
+测试数据 ─(kcat)─► Kafka topic ─► Flink SQL 作业 ─► MongoDB
+```
+
+本项目是独立的：一条 `docker compose` 命令就能启动示例需要的所有组件。
+
+## 用 Markdown Viewer 阅读 README
+
+**本项目里所有的 README 文件（`README.md` 和 `README_CN.md`）都需要在 Chrome 里用 Markdown Viewer 扩展阅读。** 它直接渲染本机的文件，页面之间的链接可以点击，排版接近 GitHub。只需设置一次：
+
+1. 在 Chrome 网上应用店安装 **[Markdown Viewer](https://chromewebstore.google.com/detail/markdown-viewer/ckkdlimhmcjmikdlpkmbgfkaikojcbjk)** → **添加至 Chrome**。
+2. 允许它打开本地文件：打开 `chrome://extensions`，在 Markdown Viewer 下点 **详情**，打开 **允许访问文件网址**。
+3. 在 Chrome 里打开这个 README，比如把 `README_CN.md` 拖进 Chrome 窗口，或者在地址栏输入它的路径（`file:///C:/.../examples/README_CN.md`）。
+4. 点扩展的 **m** 图标 → **THEME** 标签页，设置：
+   - 主题：**GITHUB**
+   - 宽度：**FULL**（使用整个窗口宽度，较宽的表格和命令也能完整显示）
+
+<img src="docs/images/markdown-viewer-settings.png" alt="Markdown Viewer 设置：THEME 标签页、GITHUB 主题、FULL 宽度" width="420">
+
+## 包含哪些示例
+
+| 示例 | 学什么 |
+|---|---|
+| [01 – Kafka → MongoDB](01-kafka-to-mongodb/README_CN.md) | 最基本的链路：Kafka source 表、MongoDB sink 表、`INSERT INTO … SELECT`、按主键 upsert |
+| [02 – Key 顺序与去重](02-key-ordering-and-dedup/README_CN.md) | 消息 key 与分区、按 key 保证顺序、只保留最新版本（Top-N） |
+| [03 – Routing & Filtering](03.%20Routing%20%26%20Filtering/README_CN.md) | 7 种路由与过滤模式，见下表 |
+| [04 – Manipulating & Enriching](04.%20Manipulating%20%26%20Enriching/README_CN.md) | 6 种流的加工方式，见下表 |
+| [05 – Aggregations](05.%20Aggregations/README_CN.md) | 8 种聚合方式，见下表 |
+
+**03 – Routing & Filtering** 包含：
+
+| Case | 学什么 |
+|---|---|
+| [01 – 拆分](03.%20Routing%20%26%20Filtering/01-split-stream/README_CN.md) | 用 `EXECUTE STATEMENT SET` 把一条流拆成多条 |
+| [02 – 合并](03.%20Routing%20%26%20Filtering/02-merge-streams/README_CN.md) | 用 `UNION ALL` 把结构不同的多条流合成一条 |
+| [03 – Interval join](03.%20Routing%20%26%20Filtering/03-interval-join/README_CN.md) | 两条流按时间区间关联；事件时间与 watermark |
+| [04 – 过滤](03.%20Routing%20%26%20Filtering/04-filter/README_CN.md) | `WHERE`、`IN`、`LIKE`，以及用 `COALESCE` 处理 NULL |
+| [05 – 去重](03.%20Routing%20%26%20Filtering/05-deduplicate/README_CN.md) | 用 `ROW_NUMBER() … WHERE rn = 1` 去掉重复事件 |
+| [06 – 窗口内去重](03.%20Routing%20%26%20Filtering/06-deduplicate-per-window/README_CN.md) | 滚动窗口（`TUMBLE`）加去重 |
+| [07 – MATCH_RECOGNIZE](03.%20Routing%20%26%20Filtering/07-match-recognize/README_CN.md) | 识别事件序列（模式匹配） |
+
+**04 – Manipulating & Enriching** 包含：
+
+| Case | 学什么 |
+|---|---|
+| [01 – 事件排序](04.%20Manipulating%20%26%20Enriching/01-sort-events/README_CN.md) | 把乱序的事件按事件时间重新排好 |
+| [02 – 时间处理](04.%20Manipulating%20%26%20Enriching/02-handle-timestamps/README_CN.md) | epoch 和 AS400 `CYYMMDD` 日期；`TIMESTAMP` 与 `TIMESTAMP_LTZ`；时区 |
+| [03 – 取上一条事件](04.%20Manipulating%20%26%20Enriching/03-fetch-prior-events/README_CN.md) | 用 `LAG` 取同一个 key 的上一条事件 |
+| [04 – Map 处理](04.%20Manipulating%20%26%20Enriching/04-handle-maps/README_CN.md) | `MAP` 列、按 key 取值、`MAP_KEYS`、构造 map |
+| [05 – 数组展开](04.%20Manipulating%20%26%20Enriching/05-expand-arrays/README_CN.md) | 用 `CROSS JOIN UNNEST` 让数组每个元素变成一行 |
+| [06 – UDF](04.%20Manipulating%20%26%20Enriching/06-udf/README_CN.md) | 编写、编译和使用 Java 自定义函数 |
+
+**05 – Aggregations** 包含：
+
+| Case | 学什么 |
+|---|---|
+| [01 – 按 key 计数](05.%20Aggregations/01-count-by-key/README_CN.md) | 持续更新的 `GROUP BY` 结果 |
+| [02 – 按 key 取最小 / 最大值](05.%20Aggregations/02-min-max-by-key/README_CN.md) | 按 key 的 `MIN` / `MAX` |
+| [03 – 滚动窗口](05.%20Aggregations/03-tumbling-windows/README_CN.md) | 用 `TUMBLE` 做固定、不重叠的窗口 |
+| [04 – 滑动窗口](05.%20Aggregations/04-hopping-windows/README_CN.md) | 用 `HOP` 做重叠的窗口 |
+| [05 – 累积窗口](05.%20Aggregations/05-cumulating-windows/README_CN.md) | 用 `CUMULATE` 做按周期累计 |
+| [06 – OVER 聚合](05.%20Aggregations/06-over-aggregations/README_CN.md) | 为每条事件计算它之前一段时间内的聚合值 |
+| [07 – Top-N](05.%20Aggregations/07-top-n/README_CN.md) | 持续更新的排名 |
+| [08 – 窗口内 Top-N](05.%20Aggregations/08-top-n-per-window/README_CN.md) | 每个时间窗口内的排名 |
+
+**建议顺序**：01 → 02 → 03 → 04 → 05。每个项目的总览页里有它自己 case 的建议顺序。
+
+## 目录结构
+
+```
+examples/
+├── docker-compose.yml          # Kafka、Flink、MongoDB、kcat、Kafka UI
+├── docker/flink/Dockerfile     # 带 Kafka 和 MongoDB SQL connector 的 Flink 1.20 镜像
+├── docs/images/                # README 里用到的截图
+├── 01-kafka-to-mongodb/
+├── 02-key-ordering-and-dedup/
+├── 03. Routing & Filtering/
+├── 04. Manipulating & Enriching/
+└── 05. Aggregations/
+```
+
+每个示例文件夹里有 `job.sql`（Flink SQL 作业）、`data/`（测试消息）和它的 README。UDF 的 case（04-06）还有一个 `udf/` 文件夹，里面是 Java 源码和用来编译 jar 的 Dockerfile。
+
+## 安装
+
+### 前提条件
+
+- **Docker Desktop**（带 Docker Compose v2）
+- **Google Chrome** 和 **Markdown Viewer** 扩展，用来阅读 README（见[用 Markdown Viewer 阅读 README](#用-markdown-viewer-阅读-readme)）
+- 可选：**MongoDB Compass**，用来查看结果
+- 大约 3 GB 磁盘空间，用于存放镜像
+
+所有命令都在**本文件夹**（包含 `docker-compose.yml` 的目录）执行。命令按 **Windows PowerShell** 编写，唯一的区别见[在 macOS / Linux 上运行](#在-macos--linux-上运行)。
+
+### 启动环境
+
+```powershell
+docker compose up -d --build
+```
+
+第一次启动会构建 Flink 镜像（从 Maven Central 下载两个 connector jar）并下载其它镜像，需要几分钟。
+
+### 确认环境正常
+
+```powershell
+docker compose ps
+```
+
+应该能看到 `broker`、`kcat`、`mongo`、`kafka-ui`、`jobmanager`、`taskmanager` 都在运行。
+
+| 工具 | 地址 | 用途 |
+|---|---|---|
+| Flink Web UI | <http://localhost:8081> | 查看运行中的作业；应显示 1 个 TaskManager、3 个 slot |
+| Kafka UI | <http://localhost:8080> | 查看 topic 和消息 |
+| MongoDB | `mongodb://localhost:27017` | 查看结果（用 Compass 连接，或在 `mongo` 容器里用 `mongosh`） |
+
+### 停止或删除环境
+
+停止容器（数据保留）：
+
+```powershell
+docker compose stop
+```
+
+删除容器**和所有数据**（Kafka topic、MongoDB 数据、Flink checkpoint）：
+
+```powershell
+docker compose down -v
+```
+
+### 各个容器的作用
+
+| 容器 | 用途 |
+|---|---|
+| `broker` | Kafka 4.0 broker，在 Docker 网络内的地址是 `broker:9092` |
+| `kcat` | Kafka 命令行客户端；本文件夹挂载在 `/examples`，所以可以直接发送测试数据文件 |
+| `jobmanager`、`taskmanager` | Flink 1.20 集群，3 个 task slot |
+| `sql-client` | Flink SQL client，用 `docker compose run --rm sql-client ...` 按需启动；本文件夹挂载在 `/examples` |
+| `mongo` | MongoDB 8.0，网络内地址 `mongo:27017`，本机访问用 `localhost:27017` |
+| `kafka-ui` | Kafka 网页界面，<http://localhost:8080> |
+
+## 每个示例的运行方式
+
+每个示例的 README 里都有完整命令，步骤都是同样的 4 步：
+
+1. **往 Kafka 发测试数据**：kcat 直接读取挂载目录里的文件。
+   ```powershell
+   docker exec kcat kcat -b broker:9092 -t loan-account -P -l "/examples/01-kafka-to-mongodb/data/loan-account.jsonl"
+   ```
+2. **提交 Flink SQL 作业**：
+   ```powershell
+   docker compose run --rm sql-client bin/sql-client.sh -f /examples/01-kafka-to-mongodb/job.sql
+   ```
+3. **在 MongoDB 里看结果**，用 Compass 或 `mongosh`：
+   ```powershell
+   'db.getSiblingDB("bank").loan_account.find().forEach(d => printjson(d))' | docker exec -i mongo mongosh --quiet
+   ```
+4. **停止作业**：在 Flink Web UI 里点进作业 → **Cancel Job**。
+
+> ⚠️ Flink 集群只有 **3 个 slot**，每个运行中的作业占 1 个。不用的作业要 Cancel 掉，否则新作业会一直卡在 CREATED / SCHEDULED 状态。
+
+想交互式地试 SQL，可以不带 `-f` 启动 SQL client：
+
+```powershell
+docker compose run --rm sql-client
+```
+
+## 在 macOS / Linux 上运行
+
+命令都一样，只有 MongoDB 查询不同：它们是把 PowerShell 字符串通过管道传给 `mongosh`。在 bash / zsh 里，前面加上 `echo`：
+
+```bash
+echo 'db.getSiblingDB("bank").loan_account.find().forEach(d => printjson(d))' | docker exec -i mongo mongosh --quiet
+```
+
+## 版本
+
+| 组件 | 版本 |
+|---|---|
+| Apache Flink | 1.20.2 |
+| Flink Kafka SQL connector | 3.4.0-1.20（已打包进 Flink 镜像） |
+| Flink MongoDB SQL connector | 2.0.0-1.20.0（已打包进 Flink 镜像） |
+| Apache Kafka | 4.0.0 |
+| MongoDB | 8.0 |
+
+## 延伸阅读
+
+- [Apache Flink 101](https://developer.confluent.io/courses/apache-flink/intro/)：简短的 Flink 概念视频课程
+- [Learn Flink: Hands-On Training](https://nightlies.apache.org/flink/flink-docs-stable/docs/learn-flink/overview/)：Flink 官方培训
+- [Confluent Flink SQL 教程](https://developer.confluent.io/tutorials/#flink)：更多 Flink SQL 模式
