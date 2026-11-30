@@ -34,16 +34,44 @@ sample data ─(kcat)─► Kafka topic ─► Flink SQL job (with state) ─►
 | **Retained checkpoint** | A checkpoint that is kept on disk after the job stops, so it can be used like a savepoint. |
 | **High availability (HA)** | In production, a standby JobManager plus ZooKeeper or Kubernetes takes over automatically when the JobManager fails. This local setup has no HA, which is why case 4 resumes by hand. |
 
-### Restart strategies
+### Is anything lost or counted twice?
 
-| Strategy | Behaviour |
-|---|---|
-| `fixed-delay` | Restart up to N times, waiting a fixed time between attempts (used in cases 1 and 2) |
-| `exponential-delay` | Wait longer after each failure, up to a maximum. The default when checkpointing is enabled. |
-| `failure-rate` | Keep restarting, but give up when there are too many failures within a time interval |
-| `none` | Do not restart; the job fails immediately. The default when checkpointing is **not** enabled. |
+After a failure, Flink resets **both** the Kafka offsets and the state to the same checkpoint, then re-reads the messages that came after it. The state therefore counts every message exactly once.
 
-Set them in `job.sql`, for example:
+What reaches MongoDB depends on the sink: the MongoDB sink writes **at least once**, so after a restart some results are written again. All jobs here write with a primary key (upsert), so writing the same result twice just overwrites the document with the same value: the final result is correct. A sink that only appends rows (no primary key) could get duplicates.
+
+## Settings reference
+
+The examples set these per job with `SET` at the top of `job.sql`; only the checkpoint directory is set for the whole cluster, in `docker-compose.yml` under `FLINK_PROPERTIES`. Defaults are for Flink 1.20.
+
+### Checkpoint
+
+| Setting | Default | What it does | Used here |
+|---|---|---|---|
+| `execution.checkpointing.interval` | none (checkpointing **off**) | Take a checkpoint this often. Checkpoints are taken on schedule even when no new data arrives; they are only enabled when this is set. | `30s` (case 1), `10s` (cases 2–4) |
+| `execution.checkpointing.mode` | `EXACTLY_ONCE` | `EXACTLY_ONCE` or `AT_LEAST_ONCE`: whether the state may count a message twice after a recovery | default |
+| `execution.checkpointing.timeout` | `10 min` | A checkpoint that takes longer is discarded and counts as failed | default |
+| `execution.checkpointing.min-pause` | `0 ms` | Minimum time between the end of one checkpoint and the start of the next, so a slow checkpoint leaves time for processing | default |
+| `execution.checkpointing.max-concurrent-checkpoints` | `1` | How many checkpoints may be in progress at the same time. With 1, the next one waits until the current one is done. | default |
+| `execution.checkpointing.tolerable-failed-checkpoints` | `0` | How many failed checkpoints in a row are tolerated before the job itself fails | default |
+| `execution.checkpointing.externalized-checkpoint-retention` | `NO_EXTERNALIZED_CHECKPOINTS` | Whether checkpoints are kept after the job ends: `RETAIN_ON_CANCELLATION` keeps them, `DELETE_ON_CANCELLATION` deletes them on cancel | `RETAIN_ON_CANCELLATION` (case 4) |
+| `execution.checkpointing.num-retained` | `1` | How many completed checkpoints are kept on disk; older ones are deleted, so the folder holds only the latest `chk-<n>` | default |
+| `execution.checkpointing.dir` (older name: `state.checkpoints.dir`) | none | Where checkpoints are written, as `<dir>/<job id>/chk-<n>`. Must be visible to the JobManager and every TaskManager. | `file:///tmp/flink-checkpoints` (cluster setting) |
+
+To see checkpoints at work, open the job in the Flink UI and look at **Checkpoints → History**: a new entry every interval, with its duration and size.
+
+### Restart strategy
+
+What Flink does when a task fails. Every restart goes back to the latest completed checkpoint.
+
+| `restart-strategy.type` | Behaviour | Its settings (default) |
+|---|---|---|
+| `fixed-delay` | Restart up to N times, waiting a fixed time between attempts; then the job fails | `restart-strategy.fixed-delay.attempts` (`1`), `restart-strategy.fixed-delay.delay` (`1 s`) |
+| `exponential-delay` | Keep restarting, waiting longer after each failure (about 1 s, 1.5 s, 2.25 s, … up to the maximum). **The default when checkpointing is on.** | `restart-strategy.exponential-delay.initial-backoff` (`1 s`), `.max-backoff` (`1 min`), `.backoff-multiplier` (`1.5`), `.jitter-factor` (`0.1`), `.reset-backoff-threshold` (`1 h`: after this long without a failure, the wait starts again from the initial value), `.attempts-before-reset-backoff` (infinite) |
+| `failure-rate` | Keep restarting, but fail the job when there are too many failures within a time interval | `restart-strategy.failure-rate.max-failures-per-interval` (`1`), `.failure-rate-interval` (`1 min`), `.delay` (`1 s`) |
+| `none` (also `disable`, `off`) | Do not restart; the job fails immediately. **The default when checkpointing is off.** | |
+
+Cases 1 and 2 use `fixed-delay`:
 
 ```sql
 SET 'restart-strategy.type' = 'fixed-delay';
@@ -51,11 +79,49 @@ SET 'restart-strategy.fixed-delay.attempts' = '3';
 SET 'restart-strategy.fixed-delay.delay' = '5 s';
 ```
 
-### Is anything lost or counted twice?
+The JobManager log shows every state change of the job, also after it has ended:
 
-After a failure, Flink resets **both** the Kafka offsets and the state to the same checkpoint, then re-reads the messages that came after it. The state therefore counts every message exactly once.
+```powershell
+docker compose logs jobmanager | Select-String "switched from state"
+```
 
-What reaches MongoDB depends on the sink: the MongoDB sink writes **at least once**, so after a restart some results are written again. All jobs here write with a primary key (upsert), so writing the same result twice just overwrites the document with the same value: the final result is correct. A sink that only appends rows (no primary key) could get duplicates.
+With the settings above and a message that always fails (case 2), the job goes `RUNNING → RESTARTING`, waits 5 s, `RESTARTING → RUNNING`, three times, then `RUNNING → FAILING → FAILED`.
+
+### Savepoint
+
+| Action | Command |
+|---|---|
+| Take a savepoint and stop the job | `docker compose exec jobmanager ./bin/flink stop --savepointPath file:///tmp/flink-savepoints <job id>` |
+| Take a savepoint and keep the job running | `docker compose exec jobmanager ./bin/flink savepoint <job id> file:///tmp/flink-savepoints` |
+| Start a job from a savepoint (or a retained checkpoint) | `docker compose run --rm sql-client bin/sql-client.sh -D "execution.savepoint.path=<path>" -f <job.sql>` |
+
+- `execution.savepoint.path` is the name used in these examples; Flink 1.20 also accepts the newer name `execution.state-recovery.path`. In PowerShell, keep the quotes around the `-D` value.
+- `execution.state-recovery.ignore-unclaimed-state` (default `false`): when the new job no longer has an operator for some of the state in the savepoint (for example after changing the query), the start fails unless this is `true`, in which case that state is dropped.
+- *Cancel Job* in the Flink UI (or `flink cancel`) stops the job **without** a savepoint.
+
+### Kafka source: where to start reading
+
+| Setting | What it does | Used here |
+|---|---|---|
+| `properties.group.id` | Kafka consumer group. After each completed checkpoint, Flink commits the offsets it has read up to under this group. | `ft01` … `ft04` |
+| `scan.startup.mode` | Where a **fresh** job starts: `group-offsets` (default: the group's committed offsets), `earliest-offset`, `latest-offset`, `timestamp`, `specific-offsets` | `earliest-offset` (cases 1, 2), `group-offsets` (cases 3, 4) |
+| `properties.auto.offset.reset` | With `group-offsets`: where to start when the group has no committed offsets yet. `earliest` = from the first message. | `earliest` (cases 3, 4) |
+
+Check what a group has committed (`LAG` = messages not read yet):
+
+```powershell
+docker exec broker /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group ft03
+```
+
+### Which start position wins?
+
+| How the job starts | Kafka offsets come from | State |
+|---|---|---|
+| Automatic restart after a failure | The latest checkpoint | From the latest checkpoint |
+| Submitted with `execution.savepoint.path` | The savepoint or checkpoint | From the savepoint or checkpoint |
+| Submitted without it (fresh start) | `scan.startup.mode` (and the committed group offsets) | **Empty** |
+
+When a job is restored, `scan.startup.mode` is ignored. This is why case 3 shows that the right offsets alone are not enough: a fresh start continues from the committed offsets, but the running totals start again from zero.
 
 ## Before you start
 

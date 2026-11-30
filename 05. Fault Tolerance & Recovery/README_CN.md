@@ -34,16 +34,44 @@
 | **保留的 checkpoint（Retained checkpoint）** | 作业停止后仍然留在磁盘上的 checkpoint，可以像 savepoint 一样用来恢复。 |
 | **高可用（HA）** | 生产环境里，备用 JobManager 配合 ZooKeeper 或 Kubernetes，在 JobManager 故障时自动接管。本地环境没有 HA，所以 case 4 是手动恢复。 |
 
+### 会不会丢数据或重复计数？
+
+故障后，Flink 会把 Kafka offset **和**状态一起退回到同一个 checkpoint，然后重新读取这个 checkpoint 之后的消息。所以状态里每条消息都只算一次。
+
+写到 MongoDB 的结果取决于 sink：MongoDB sink 是 **at least once**（至少一次），重启后部分结果会被再写一遍。这里所有作业写入时都带主键（upsert），同样的结果写两次只是用相同的值覆盖同一个文档，最终结果是对的。如果 sink 只追加数据（没有主键），就可能出现重复。
+
+## 参数说明
+
+这些例子在 `job.sql` 开头用 `SET` 为每个作业单独设置参数；只有 checkpoint 目录是整个集群的配置，写在 `docker-compose.yml` 的 `FLINK_PROPERTIES` 里。下面的默认值以 Flink 1.20 为准。
+
+### Checkpoint
+
+| 参数 | 默认值 | 作用 | 本节用到 |
+|---|---|---|---|
+| `execution.checkpointing.interval` | 无（checkpoint **关闭**） | 每隔多久做一次 checkpoint。即使没有新数据，也会按时触发；只有设置了这个参数才会开启 checkpoint。 | `30s`（case 1），`10s`（case 2–4） |
+| `execution.checkpointing.mode` | `EXACTLY_ONCE` | `EXACTLY_ONCE` 或 `AT_LEAST_ONCE`：恢复后状态里会不会把同一条消息算两次 | 默认 |
+| `execution.checkpointing.timeout` | `10 min` | 超过这个时间还没完成的 checkpoint 会被丢弃，算作失败 | 默认 |
+| `execution.checkpointing.min-pause` | `0 ms` | 上一次 checkpoint 结束到下一次开始之间至少间隔多久，让慢的 checkpoint 之间留出处理数据的时间 | 默认 |
+| `execution.checkpointing.max-concurrent-checkpoints` | `1` | 同时最多有几个 checkpoint 在进行。为 1 时，下一个要等当前这个完成后才开始。 | 默认 |
+| `execution.checkpointing.tolerable-failed-checkpoints` | `0` | 连续失败几次 checkpoint 还能容忍，超过后作业本身失败 | 默认 |
+| `execution.checkpointing.externalized-checkpoint-retention` | `NO_EXTERNALIZED_CHECKPOINTS` | 作业结束后是否保留 checkpoint：`RETAIN_ON_CANCELLATION` 保留，`DELETE_ON_CANCELLATION` 在取消时删除 | `RETAIN_ON_CANCELLATION`（case 4） |
+| `execution.checkpointing.num-retained` | `1` | 磁盘上保留几个已完成的 checkpoint；旧的会被删掉，所以目录里只有最新的 `chk-<n>` | 默认 |
+| `execution.checkpointing.dir`（旧名称：`state.checkpoints.dir`） | 无 | checkpoint 写到哪里，路径是 `<dir>/<作业 ID>/chk-<n>`。JobManager 和每个 TaskManager 都必须能访问。 | `file:///tmp/flink-checkpoints`（集群配置） |
+
+想看 checkpoint 的运行情况，在 Flink UI 里打开作业，看 **Checkpoints → History**：每个间隔会多一条记录，带耗时和大小。
+
 ### 重启策略
 
-| 策略 | 行为 |
-|---|---|
-| `fixed-delay` | 最多重启 N 次，每次之间等待固定时间（case 1 和 2 用的就是它） |
-| `exponential-delay` | 每失败一次就等得更久，直到上限。开启 checkpoint 时的默认值。 |
-| `failure-rate` | 一直重启，但在一段时间内失败次数太多就放弃 |
-| `none` | 不重启，作业直接失败。**没有**开启 checkpoint 时的默认值。 |
+任务失败时 Flink 怎么做。每次重启都会退回到最近一个完成的 checkpoint。
 
-在 `job.sql` 里设置，例如：
+| `restart-strategy.type` | 行为 | 相关参数（默认值） |
+|---|---|---|
+| `fixed-delay` | 最多重启 N 次，每次之间等待固定时间；用完后作业失败 | `restart-strategy.fixed-delay.attempts`（`1`）、`restart-strategy.fixed-delay.delay`（`1 s`） |
+| `exponential-delay` | 一直重启，每失败一次等得更久（大约 1 s、1.5 s、2.25 s……直到上限）。**开启 checkpoint 时的默认值。** | `restart-strategy.exponential-delay.initial-backoff`（`1 s`）、`.max-backoff`（`1 min`）、`.backoff-multiplier`（`1.5`）、`.jitter-factor`（`0.1`）、`.reset-backoff-threshold`（`1 h`：这么久没有失败，等待时间就从初始值重新开始）、`.attempts-before-reset-backoff`（无限） |
+| `failure-rate` | 一直重启，但在一段时间内失败次数太多就让作业失败 | `restart-strategy.failure-rate.max-failures-per-interval`（`1`）、`.failure-rate-interval`（`1 min`）、`.delay`（`1 s`） |
+| `none`（也可以写 `disable`、`off`） | 不重启，作业直接失败。**没有开启 checkpoint 时的默认值。** | |
+
+Case 1 和 2 用的是 `fixed-delay`：
 
 ```sql
 SET 'restart-strategy.type' = 'fixed-delay';
@@ -51,11 +79,49 @@ SET 'restart-strategy.fixed-delay.attempts' = '3';
 SET 'restart-strategy.fixed-delay.delay' = '5 s';
 ```
 
-### 会不会丢数据或重复计数？
+JobManager 日志里能看到作业的每一次状态变化，作业结束后也能看：
 
-故障后，Flink 会把 Kafka offset **和**状态一起退回到同一个 checkpoint，然后重新读取这个 checkpoint 之后的消息。所以状态里每条消息都只算一次。
+```powershell
+docker compose logs jobmanager | Select-String "switched from state"
+```
 
-写到 MongoDB 的结果取决于 sink：MongoDB sink 是 **at least once**（至少一次），重启后部分结果会被再写一遍。这里所有作业写入时都带主键（upsert），同样的结果写两次只是用相同的值覆盖同一个文档，最终结果是对的。如果 sink 只追加数据（没有主键），就可能出现重复。
+用上面的设置，再遇到一条每次都会出错的消息（case 2），作业会经历 `RUNNING → RESTARTING`，等 5 秒，`RESTARTING → RUNNING`，这样 3 次，最后 `RUNNING → FAILING → FAILED`。
+
+### Savepoint
+
+| 操作 | 命令 |
+|---|---|
+| 做 savepoint 并停止作业 | `docker compose exec jobmanager ./bin/flink stop --savepointPath file:///tmp/flink-savepoints <作业 ID>` |
+| 做 savepoint，作业继续运行 | `docker compose exec jobmanager ./bin/flink savepoint <作业 ID> file:///tmp/flink-savepoints` |
+| 从 savepoint（或保留的 checkpoint）启动作业 | `docker compose run --rm sql-client bin/sql-client.sh -D "execution.savepoint.path=<路径>" -f <job.sql>` |
+
+- 这些例子用的是 `execution.savepoint.path`；Flink 1.20 也支持新名称 `execution.state-recovery.path`。在 PowerShell 里，`-D` 后面的值要保留引号。
+- `execution.state-recovery.ignore-unclaimed-state`（默认 `false`）：如果新作业里已经没有对应的算子来接收 savepoint 里的某些状态（比如改了查询），作业会启动失败；设为 `true` 时会丢掉这部分状态继续启动。
+- 在 Flink UI 里点 *Cancel Job*（或者用 `flink cancel`）停止作业时，**不会**做 savepoint。
+
+### Kafka source：从哪里开始读
+
+| 参数 | 作用 | 本节用到 |
+|---|---|---|
+| `properties.group.id` | Kafka consumer group。每次 checkpoint 完成后，Flink 把读到的 offset 提交到这个 group 下。 | `ft01` … `ft04` |
+| `scan.startup.mode` | **全新启动**的作业从哪里读：`group-offsets`（默认：这个 group 已提交的 offset）、`earliest-offset`、`latest-offset`、`timestamp`、`specific-offsets` | `earliest-offset`（case 1、2），`group-offsets`（case 3、4） |
+| `properties.auto.offset.reset` | 配合 `group-offsets`：group 还没有提交过 offset 时从哪里开始。`earliest` = 从第一条消息开始。 | `earliest`（case 3、4） |
+
+查看一个 group 提交到了哪里（`LAG` = 还没读的消息数）：
+
+```powershell
+docker exec broker /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group ft03
+```
+
+### 到底从哪里开始？
+
+| 作业怎么启动 | Kafka offset 来自 | 状态 |
+|---|---|---|
+| 失败后自动重启 | 最近的 checkpoint | 来自最近的 checkpoint |
+| 提交时带 `execution.savepoint.path` | 指定的 savepoint 或 checkpoint | 来自指定的 savepoint 或 checkpoint |
+| 提交时不带（全新启动） | `scan.startup.mode`（以及 group 已提交的 offset） | **空的** |
+
+作业从快照恢复时，`scan.startup.mode` 不起作用。所以 case 3 说明只有正确的 offset 不够：全新启动会从已提交的 offset 接着读，但累计值从 0 开始重新算。
 
 ## 开始之前
 
