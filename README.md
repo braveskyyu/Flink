@@ -10,6 +10,87 @@ test data ─(kcat)─► Kafka topic ─► Flink SQL job ─► MongoDB
 
 The project is self-contained: one `docker compose` command starts everything the examples need.
 
+## What is Apache Flink
+
+[Apache Flink](https://flink.apache.org/) is an open-source engine for processing data **streams**. A Flink job runs continuously: it reads events as they arrive (from Kafka, databases, files, …), processes them, and writes the results out, typically within milliseconds to seconds. The same engine can also process bounded data (batch).
+
+What makes it suitable for business-critical pipelines:
+
+- **Stateful processing**: a job can remember things between events, such as a running total per account, the latest version of a record, or the events of the last hour. This is called *state*.
+- **Fault tolerance**: Flink saves the state and the read positions together in regular *checkpoints*. After a failure the job resumes from the last checkpoint, without losing or double-counting data (see [05 – Fault Tolerance & Recovery](05.%20Fault%20Tolerance%20%26%20Recovery/README.md)).
+- **Event time**: results can be based on when an event actually happened, not when it arrived, so late and out-of-order events are handled correctly.
+- **Scalability**: a job runs as parallel tasks on a cluster (a *JobManager* coordinates, *TaskManagers* do the work) and scales out by raising the parallelism.
+
+### Three ways to write a Flink job
+
+Flink offers APIs at different levels. Higher levels are shorter to write; lower levels give more control. All of them run on the same engine and can be mixed in one application.
+
+| API | Language | What you write | Best for |
+|---|---|---|---|
+| **Flink SQL** | SQL | `CREATE TABLE` for sources and sinks, then `INSERT INTO … SELECT …` | Filtering, transforming, joining, aggregating, deduplicating; most pipelines. **Used in all examples here.** |
+| **Table API** | Java, Python (Scala, deprecated) | The same relational operations as SQL, as method calls in code | SQL-style logic inside an application: built up programmatically, unit-tested, combined with your own code |
+| **DataStream API** | Java, Python | Operators on streams of objects (`map`, `filter`, `keyBy`, `process`, windows), with direct access to state and timers | Logic SQL cannot express: complex event-driven rules, custom state handling, timers, calls to external services |
+
+**Flink SQL**: the job is plain SQL; Kafka topics and MongoDB collections are tables.
+
+```sql
+CREATE TABLE txn (acct_no STRING, amount DECIMAL(17, 2)) WITH ('connector' = 'kafka', ...);
+CREATE TABLE account_totals (acct_no STRING, txn_count BIGINT, total_amount DECIMAL(38, 2),
+                             PRIMARY KEY (acct_no) NOT ENFORCED) WITH ('connector' = 'mongodb', ...);
+
+INSERT INTO account_totals
+SELECT acct_no, COUNT(*), SUM(amount) FROM txn GROUP BY acct_no;
+```
+
+**Table API**: the same query, written in Java. SQL and the Table API share one optimizer, so they run the same way.
+
+```java
+TableEnvironment tEnv = TableEnvironment.create(EnvironmentSettings.inStreamingMode());
+tEnv.executeSql("CREATE TABLE txn (...) WITH ('connector' = 'kafka', ...)");
+tEnv.executeSql("CREATE TABLE account_totals (...) WITH ('connector' = 'mongodb', ...)");
+
+tEnv.from("txn")
+    .groupBy($("acct_no"))
+    .select($("acct_no"), $("amount").count().as("txn_count"), $("amount").sum().as("total_amount"))
+    .executeInsert("account_totals");
+```
+
+**DataStream API**: you work with Java objects and decide yourself how each event is handled.
+
+```java
+StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
+KafkaSource<String> source = KafkaSource.<String>builder()
+    .setBootstrapServers("broker:9092")
+    .setTopics("txn")
+    .setStartingOffsets(OffsetsInitializer.earliest())
+    .setValueOnlyDeserializer(new SimpleStringSchema())
+    .build();
+
+env.fromSource(source, WatermarkStrategy.noWatermarks(), "txn")
+   .map(Txn::fromJson)                 // parse each message into an object
+   .keyBy(txn -> txn.acctNo)           // one logical stream per account
+   .process(new FraudDetector())       // your own logic, with its own state and timers
+   .sinkTo(alertSink);
+env.execute("fraud-detection");
+```
+
+A common approach is to start with Flink SQL and move single steps to the Table API or the DataStream API only when SQL is not enough. The two can be converted into each other (`StreamTableEnvironment.fromDataStream` / `toChangelogStream`). See [Flink's layered APIs](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/concepts/overview/) and the [DataStream API fraud detection tutorial](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/try-flink/datastream/).
+
+## Data sources and targets Flink supports
+
+The examples use Kafka as the source and MongoDB as the target, but Flink connects to many more systems out of the box. Every connector below can be used directly from Flink SQL.
+
+<img src="docs/images/flink-connectors.png" alt="Apache Flink data sources and data targets" width="900">
+
+References (official documentation):
+
+- [Flink 1.20 – Table & SQL connectors](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/overview/) (Kafka, Kinesis, Firehose, JDBC, MongoDB, HBase, DynamoDB, Elasticsearch, OpenSearch, Hive, Filesystem)
+- [Flink 1.20 – JDBC connector](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/jdbc/) (MySQL, PostgreSQL, Oracle, SQL Server, Db2, OceanBase)
+- [Flink CDC – CDC sources](https://nightlies.apache.org/flink/flink-cdc-docs-stable/docs/connectors/flink-sources/overview/) (MySQL, PostgreSQL, Oracle, SQL Server, Db2, MongoDB, OceanBase, TiDB, Vitess)
+- [Flink 1.20 – File systems](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/deployment/filesystems/overview/) (local, HDFS, Amazon S3, Azure Storage, Google Cloud Storage)
+- [Flink 1.20 – Formats](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/formats/overview/) (CSV, JSON, Avro, Parquet, ORC)
+- [Apache Iceberg – Flink](https://iceberg.apache.org/docs/latest/flink/), [Apache Paimon – Flink](https://paimon.apache.org/docs/master/flink/quick-start/), [Apache Hudi – Flink](https://hudi.apache.org/docs/flink-quick-start-guide/)
+
 ## Reading the READMEs (optional)
 
 The READMEs are plain Markdown. You can read them on GitHub, or open your local copy in any Markdown tool that renders tables and follows links between pages, for example:
@@ -90,21 +171,6 @@ Markdown Viewer renders the files straight from your disk in Chrome, with workin
 | [04 – Resume from a checkpoint](05.%20Fault%20Tolerance%20%26%20Recovery/04-resume-from-checkpoint/README.md) | A JobManager crash without HA: resuming from a retained checkpoint by hand |
 
 **Suggested order**: 01 → 02 → 03 → 04 → 05. Each project's overview suggests an order for its own cases.
-
-## Data sources and targets Flink supports
-
-The examples use Kafka as the source and MongoDB as the target, but Flink connects to many more systems out of the box. Every connector below can be used directly from Flink SQL.
-
-<img src="docs/images/flink-connectors.png" alt="Apache Flink data sources and data targets" width="900">
-
-References (official documentation):
-
-- [Flink 1.20 – Table & SQL connectors](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/overview/) (Kafka, Kinesis, Firehose, JDBC, MongoDB, HBase, DynamoDB, Elasticsearch, OpenSearch, Hive, Filesystem)
-- [Flink 1.20 – JDBC connector](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/jdbc/) (MySQL, PostgreSQL, Oracle, SQL Server, Db2, OceanBase)
-- [Flink CDC – CDC sources](https://nightlies.apache.org/flink/flink-cdc-docs-stable/docs/connectors/flink-sources/overview/) (MySQL, PostgreSQL, Oracle, SQL Server, Db2, MongoDB, OceanBase, TiDB, Vitess)
-- [Flink 1.20 – File systems](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/deployment/filesystems/overview/) (local, HDFS, Amazon S3, Azure Storage, Google Cloud Storage)
-- [Flink 1.20 – Formats](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/formats/overview/) (CSV, JSON, Avro, Parquet, ORC)
-- [Apache Iceberg – Flink](https://iceberg.apache.org/docs/latest/flink/), [Apache Paimon – Flink](https://paimon.apache.org/docs/master/flink/quick-start/), [Apache Hudi – Flink](https://hudi.apache.org/docs/flink-quick-start-guide/)
 
 ## Project layout
 

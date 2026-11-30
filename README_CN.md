@@ -10,6 +10,87 @@
 
 本项目是独立的：一条 `docker compose` 命令就能启动示例需要的所有组件。
 
+## Apache Flink 是什么
+
+[Apache Flink](https://flink.apache.org/) 是一个开源的**流处理**引擎。Flink 作业会一直运行：事件一到达（来自 Kafka、数据库、文件等）就读取、处理，再把结果写出去，延迟通常在毫秒到秒级。同一个引擎也能处理有边界的数据（批处理）。
+
+它适合用在关键业务的数据链路上，主要因为：
+
+- **有状态的计算**：作业可以在事件之间记住信息，比如每个账户的累计金额、一条记录的最新版本、最近一小时的事件。这些叫做*状态（state）*。
+- **容错**：Flink 定期把状态和读取位置一起保存成 *checkpoint*。故障后作业从最近的 checkpoint 恢复，数据不丢也不重复计算（见 [05 – Fault Tolerance & Recovery](05.%20Fault%20Tolerance%20%26%20Recovery/README_CN.md)）。
+- **事件时间**：结果可以按事件实际发生的时间计算，而不是到达的时间，所以迟到、乱序的事件也能正确处理。
+- **可扩展**：作业以并行任务的方式运行在集群上（*JobManager* 负责协调，*TaskManager* 负责执行），提高并行度就能横向扩展。
+
+### 编写 Flink 作业的三种方式
+
+Flink 提供不同层次的 API。层次越高，写起来越简短；层次越低，控制越精细。它们都运行在同一个引擎上，也可以在一个应用里混合使用。
+
+| API | 语言 | 写什么 | 适合 |
+|---|---|---|---|
+| **Flink SQL** | SQL | 用 `CREATE TABLE` 定义数据源和目标，再写 `INSERT INTO … SELECT …` | 过滤、转换、关联、聚合、去重，大多数数据链路。**这里所有例子用的都是它。** |
+| **Table API** | Java、Python（Scala 已弃用） | 和 SQL 一样的关系型操作，写成代码里的方法调用 | 在应用程序里写 SQL 风格的逻辑：可以用代码动态拼装、做单元测试、和自己的代码结合 |
+| **DataStream API** | Java、Python | 对对象流做操作（`map`、`filter`、`keyBy`、`process`、窗口），可以直接使用状态和定时器 | SQL 表达不了的逻辑：复杂的事件驱动规则、自定义状态处理、定时器、调用外部服务 |
+
+**Flink SQL**：作业就是普通的 SQL，Kafka topic 和 MongoDB 集合都是表。
+
+```sql
+CREATE TABLE txn (acct_no STRING, amount DECIMAL(17, 2)) WITH ('connector' = 'kafka', ...);
+CREATE TABLE account_totals (acct_no STRING, txn_count BIGINT, total_amount DECIMAL(38, 2),
+                             PRIMARY KEY (acct_no) NOT ENFORCED) WITH ('connector' = 'mongodb', ...);
+
+INSERT INTO account_totals
+SELECT acct_no, COUNT(*), SUM(amount) FROM txn GROUP BY acct_no;
+```
+
+**Table API**：同样的查询，用 Java 写。SQL 和 Table API 共用同一个优化器，运行方式完全一样。
+
+```java
+TableEnvironment tEnv = TableEnvironment.create(EnvironmentSettings.inStreamingMode());
+tEnv.executeSql("CREATE TABLE txn (...) WITH ('connector' = 'kafka', ...)");
+tEnv.executeSql("CREATE TABLE account_totals (...) WITH ('connector' = 'mongodb', ...)");
+
+tEnv.from("txn")
+    .groupBy($("acct_no"))
+    .select($("acct_no"), $("amount").count().as("txn_count"), $("amount").sum().as("total_amount"))
+    .executeInsert("account_totals");
+```
+
+**DataStream API**：处理的是 Java 对象，每个事件怎么处理由你自己决定。
+
+```java
+StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
+KafkaSource<String> source = KafkaSource.<String>builder()
+    .setBootstrapServers("broker:9092")
+    .setTopics("txn")
+    .setStartingOffsets(OffsetsInitializer.earliest())
+    .setValueOnlyDeserializer(new SimpleStringSchema())
+    .build();
+
+env.fromSource(source, WatermarkStrategy.noWatermarks(), "txn")
+   .map(Txn::fromJson)                 // 把每条消息解析成对象
+   .keyBy(txn -> txn.acctNo)           // 每个账户一条逻辑流
+   .process(new FraudDetector())       // 自己的逻辑，带自己的状态和定时器
+   .sinkTo(alertSink);
+env.execute("fraud-detection");
+```
+
+常见的做法是先用 Flink SQL，只有 SQL 不够用时，才把个别步骤换成 Table API 或 DataStream API。两者之间可以互相转换（`StreamTableEnvironment.fromDataStream` / `toChangelogStream`）。参考 [Flink 的分层 API](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/concepts/overview/) 和 [DataStream API 反欺诈入门教程](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/try-flink/datastream/)。
+
+## Flink 支持的数据源和数据目标
+
+示例里用 Kafka 作为数据源、MongoDB 作为数据目标，但 Flink 自带的连接器还能对接很多其他系统。下图里的每一个连接器都可以直接在 Flink SQL 里使用。
+
+<img src="docs/images/flink-connectors.png" alt="Apache Flink 的数据源和数据目标" width="900">
+
+参考资料（官方文档）：
+
+- [Flink 1.20 – Table & SQL connectors](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/overview/)（Kafka、Kinesis、Firehose、JDBC、MongoDB、HBase、DynamoDB、Elasticsearch、OpenSearch、Hive、Filesystem）
+- [Flink 1.20 – JDBC connector](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/jdbc/)（MySQL、PostgreSQL、Oracle、SQL Server、Db2、OceanBase）
+- [Flink CDC – CDC sources](https://nightlies.apache.org/flink/flink-cdc-docs-stable/docs/connectors/flink-sources/overview/)（MySQL、PostgreSQL、Oracle、SQL Server、Db2、MongoDB、OceanBase、TiDB、Vitess）
+- [Flink 1.20 – File systems](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/deployment/filesystems/overview/)（本地文件、HDFS、Amazon S3、Azure Storage、Google Cloud Storage）
+- [Flink 1.20 – Formats](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/formats/overview/)（CSV、JSON、Avro、Parquet、ORC）
+- [Apache Iceberg – Flink](https://iceberg.apache.org/docs/latest/flink/)、[Apache Paimon – Flink](https://paimon.apache.org/docs/master/flink/quick-start/)、[Apache Hudi – Flink](https://hudi.apache.org/docs/flink-quick-start-guide/)
+
 ## 阅读 README（可选）
 
 README 都是普通的 Markdown 文件。可以直接在 GitHub 上看，也可以用任何能渲染表格、能点击页面间链接的 Markdown 工具打开本地文件，例如：
@@ -90,21 +171,6 @@ Markdown Viewer 直接在 Chrome 里渲染本机的文件，页面之间的链�
 | [04 – 从 checkpoint 恢复](05.%20Fault%20Tolerance%20%26%20Recovery/04-resume-from-checkpoint/README_CN.md) | 没有 HA 时 JobManager 崩溃：手动从保留的 checkpoint 恢复 |
 
 **建议顺序**：01 → 02 → 03 → 04 → 05。每个项目的总览页里有它自己 case 的建议顺序。
-
-## Flink 支持的数据源和数据目标
-
-示例里用 Kafka 作为数据源、MongoDB 作为数据目标，但 Flink 自带的连接器还能对接很多其他系统。下图里的每一个连接器都可以直接在 Flink SQL 里使用。
-
-<img src="docs/images/flink-connectors.png" alt="Apache Flink 的数据源和数据目标" width="900">
-
-参考资料（官方文档）：
-
-- [Flink 1.20 – Table & SQL connectors](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/overview/)（Kafka、Kinesis、Firehose、JDBC、MongoDB、HBase、DynamoDB、Elasticsearch、OpenSearch、Hive、Filesystem）
-- [Flink 1.20 – JDBC connector](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/jdbc/)（MySQL、PostgreSQL、Oracle、SQL Server、Db2、OceanBase）
-- [Flink CDC – CDC sources](https://nightlies.apache.org/flink/flink-cdc-docs-stable/docs/connectors/flink-sources/overview/)（MySQL、PostgreSQL、Oracle、SQL Server、Db2、MongoDB、OceanBase、TiDB、Vitess）
-- [Flink 1.20 – File systems](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/deployment/filesystems/overview/)（本地文件、HDFS、Amazon S3、Azure Storage、Google Cloud Storage）
-- [Flink 1.20 – Formats](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/formats/overview/)（CSV、JSON、Avro、Parquet、ORC）
-- [Apache Iceberg – Flink](https://iceberg.apache.org/docs/latest/flink/)、[Apache Paimon – Flink](https://paimon.apache.org/docs/master/flink/quick-start/)、[Apache Hudi – Flink](https://hudi.apache.org/docs/flink-quick-start-guide/)
 
 ## 目录结构
 
