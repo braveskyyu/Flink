@@ -91,6 +91,21 @@ Markdown Viewer renders the files straight from your disk in Chrome, with workin
 
 **Suggested order**: 01 → 02 → 03 → 04 → 05. Each project's overview suggests an order for its own cases.
 
+## Data sources and targets Flink supports
+
+The examples use Kafka as the source and MongoDB as the target, but Flink connects to many more systems out of the box. Every connector below can be used directly from Flink SQL.
+
+<img src="docs/images/flink-connectors.png" alt="Apache Flink data sources and data targets" width="900">
+
+References (official documentation):
+
+- [Flink 1.20 – Table & SQL connectors](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/overview/) (Kafka, Kinesis, Firehose, JDBC, MongoDB, HBase, DynamoDB, Elasticsearch, OpenSearch, Hive, Filesystem)
+- [Flink 1.20 – JDBC connector](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/jdbc/) (MySQL, PostgreSQL, Oracle, SQL Server, Db2, OceanBase)
+- [Flink CDC – CDC sources](https://nightlies.apache.org/flink/flink-cdc-docs-stable/docs/connectors/flink-sources/overview/) (MySQL, PostgreSQL, Oracle, SQL Server, Db2, MongoDB, OceanBase, TiDB, Vitess)
+- [Flink 1.20 – File systems](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/deployment/filesystems/overview/) (local, HDFS, Amazon S3, Azure Storage, Google Cloud Storage)
+- [Flink 1.20 – Formats](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/formats/overview/) (CSV, JSON, Avro, Parquet, ORC)
+- [Apache Iceberg – Flink](https://iceberg.apache.org/docs/latest/flink/), [Apache Paimon – Flink](https://paimon.apache.org/docs/master/flink/quick-start/), [Apache Hudi – Flink](https://hudi.apache.org/docs/flink-quick-start-guide/)
+
 ## Project layout
 
 ```

@@ -91,6 +91,21 @@ Markdown Viewer 直接在 Chrome 里渲染本机的文件，页面之间的链�
 
 **建议顺序**：01 → 02 → 03 → 04 → 05。每个项目的总览页里有它自己 case 的建议顺序。
 
+## Flink 支持的数据源和数据目标
+
+示例里用 Kafka 作为数据源、MongoDB 作为数据目标，但 Flink 自带的连接器还能对接很多其他系统。下图里的每一个连接器都可以直接在 Flink SQL 里使用。
+
+<img src="docs/images/flink-connectors.png" alt="Apache Flink 的数据源和数据目标" width="900">
+
+参考资料（官方文档）：
+
+- [Flink 1.20 – Table & SQL connectors](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/overview/)（Kafka、Kinesis、Firehose、JDBC、MongoDB、HBase、DynamoDB、Elasticsearch、OpenSearch、Hive、Filesystem）
+- [Flink 1.20 – JDBC connector](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/jdbc/)（MySQL、PostgreSQL、Oracle、SQL Server、Db2、OceanBase）
+- [Flink CDC – CDC sources](https://nightlies.apache.org/flink/flink-cdc-docs-stable/docs/connectors/flink-sources/overview/)（MySQL、PostgreSQL、Oracle、SQL Server、Db2、MongoDB、OceanBase、TiDB、Vitess）
+- [Flink 1.20 – File systems](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/deployment/filesystems/overview/)（本地文件、HDFS、Amazon S3、Azure Storage、Google Cloud Storage）
+- [Flink 1.20 – Formats](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/formats/overview/)（CSV、JSON、Avro、Parquet、ORC）
+- [Apache Iceberg – Flink](https://iceberg.apache.org/docs/latest/flink/)、[Apache Paimon – Flink](https://paimon.apache.org/docs/master/flink/quick-start/)、[Apache Hudi – Flink](https://hudi.apache.org/docs/flink-quick-start-guide/)
+
 ## 目录结构
 
 ```
