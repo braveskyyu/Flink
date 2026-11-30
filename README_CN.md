@@ -115,6 +115,64 @@ Markdown Viewer 直接在 Chrome 里渲染本机的文件，页面之间的链�
 
 <img src="docs/images/markdown-viewer-settings.png" alt="Markdown Viewer 设置：THEME 标签页、GITHUB 主题、FULL 宽度" width="420">
 
+## 安装
+
+### 前提条件
+
+- **Docker Desktop**（带 Docker Compose v2）
+- 可选：一个 Markdown 工具，用来在本地阅读 README（见[阅读 README](#阅读-readme可选)）
+- 可选：**MongoDB Compass**，用来查看结果
+- 大约 3 GB 磁盘空间，用于存放镜像
+
+所有命令都在**本文件夹**（包含 `docker-compose.yml` 的目录）执行。命令按 **Windows PowerShell** 编写，唯一的区别见[在 macOS / Linux 上运行](#在-macos--linux-上运行)。
+
+### 启动环境
+
+```powershell
+docker compose up -d --build
+```
+
+第一次启动会构建 Flink 镜像（从 Maven Central 下载两个 connector jar）并下载其它镜像，需要几分钟。
+
+### 确认环境正常
+
+```powershell
+docker compose ps
+```
+
+应该能看到 `broker`、`kcat`、`mongo`、`kafka-ui`、`jobmanager`、`taskmanager` 都在运行。
+
+| 工具 | 地址 | 用途 |
+|---|---|---|
+| Flink Web UI | <http://localhost:8081> | 查看运行中的作业；应显示 1 个 TaskManager、3 个 slot |
+| Kafka UI | <http://localhost:8080> | 查看 topic 和消息 |
+| MongoDB | `mongodb://localhost:27017` | 查看结果（用 Compass 连接，或在 `mongo` 容器里用 `mongosh`） |
+
+### 停止或删除环境
+
+停止容器（数据保留）：
+
+```powershell
+docker compose stop
+```
+
+删除容器**和所有数据**（Kafka topic、MongoDB 数据、Flink checkpoint）：
+
+```powershell
+docker compose down -v
+```
+
+### 各个容器的作用
+
+| 容器 | 用途 |
+|---|---|
+| `broker` | Kafka 4.0 broker，在 Docker 网络内的地址是 `broker:9092` |
+| `kcat` | Kafka 命令行客户端；本文件夹挂载在 `/examples`，所以可以直接发送测试数据文件 |
+| `jobmanager`、`taskmanager` | Flink 1.20 集群，3 个 task slot |
+| `sql-client` | Flink SQL client，用 `docker compose run --rm sql-client ...` 按需启动；本文件夹挂载在 `/examples` |
+| `mongo` | MongoDB 8.0，网络内地址 `mongo:27017`，本机访问用 `localhost:27017` |
+| `kafka-ui` | Kafka 网页界面，<http://localhost:8080> |
+
 ## 包含哪些示例
 
 | 示例 | 学什么 |
@@ -194,64 +252,6 @@ examples/
 ```
 
 每个示例文件夹里有 `job.sql`（Flink SQL 作业）、`data/`（测试消息）和它的 README。UDF 的 case（03-06）还有一个 `udf/` 文件夹，里面是 Java 源码和用来编译 jar 的 Dockerfile。
-
-## 安装
-
-### 前提条件
-
-- **Docker Desktop**（带 Docker Compose v2）
-- 可选：一个 Markdown 工具，用来在本地阅读 README（见[阅读 README](#阅读-readme可选)）
-- 可选：**MongoDB Compass**，用来查看结果
-- 大约 3 GB 磁盘空间，用于存放镜像
-
-所有命令都在**本文件夹**（包含 `docker-compose.yml` 的目录）执行。命令按 **Windows PowerShell** 编写，唯一的区别见[在 macOS / Linux 上运行](#在-macos--linux-上运行)。
-
-### 启动环境
-
-```powershell
-docker compose up -d --build
-```
-
-第一次启动会构建 Flink 镜像（从 Maven Central 下载两个 connector jar）并下载其它镜像，需要几分钟。
-
-### 确认环境正常
-
-```powershell
-docker compose ps
-```
-
-应该能看到 `broker`、`kcat`、`mongo`、`kafka-ui`、`jobmanager`、`taskmanager` 都在运行。
-
-| 工具 | 地址 | 用途 |
-|---|---|---|
-| Flink Web UI | <http://localhost:8081> | 查看运行中的作业；应显示 1 个 TaskManager、3 个 slot |
-| Kafka UI | <http://localhost:8080> | 查看 topic 和消息 |
-| MongoDB | `mongodb://localhost:27017` | 查看结果（用 Compass 连接，或在 `mongo` 容器里用 `mongosh`） |
-
-### 停止或删除环境
-
-停止容器（数据保留）：
-
-```powershell
-docker compose stop
-```
-
-删除容器**和所有数据**（Kafka topic、MongoDB 数据、Flink checkpoint）：
-
-```powershell
-docker compose down -v
-```
-
-### 各个容器的作用
-
-| 容器 | 用途 |
-|---|---|
-| `broker` | Kafka 4.0 broker，在 Docker 网络内的地址是 `broker:9092` |
-| `kcat` | Kafka 命令行客户端；本文件夹挂载在 `/examples`，所以可以直接发送测试数据文件 |
-| `jobmanager`、`taskmanager` | Flink 1.20 集群，3 个 task slot |
-| `sql-client` | Flink SQL client，用 `docker compose run --rm sql-client ...` 按需启动；本文件夹挂载在 `/examples` |
-| `mongo` | MongoDB 8.0，网络内地址 `mongo:27017`，本机访问用 `localhost:27017` |
-| `kafka-ui` | Kafka 网页界面，<http://localhost:8080> |
 
 ## 每个示例的运行方式
 

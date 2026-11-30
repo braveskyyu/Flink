@@ -115,6 +115,64 @@ Markdown Viewer renders the files straight from your disk in Chrome, with workin
 
 <img src="docs/images/markdown-viewer-settings.png" alt="Markdown Viewer settings: THEME tab, GITHUB theme, FULL width" width="420">
 
+## Installation
+
+### Prerequisites
+
+- **Docker Desktop** (with Docker Compose v2)
+- Optional: a Markdown tool to read the READMEs locally (see [Reading the READMEs](#reading-the-readmes-optional))
+- Optional: **MongoDB Compass**, to browse the results
+- About 3 GB of free disk space for the images
+
+All commands are run from **this folder** (the one that contains `docker-compose.yml`). They are written for **Windows PowerShell**; see [Running on macOS / Linux](#running-on-macos--linux) for the one difference.
+
+### Start the environment
+
+```powershell
+docker compose up -d --build
+```
+
+The first start builds the Flink image (downloading the two connector jars from Maven Central) and pulls the other images, which takes a few minutes.
+
+### Check that it works
+
+```powershell
+docker compose ps
+```
+
+You should see `broker`, `kcat`, `mongo`, `kafka-ui`, `jobmanager` and `taskmanager` running.
+
+| Tool | Address | What it shows |
+|---|---|---|
+| Flink Web UI | <http://localhost:8081> | Running jobs; should show 1 TaskManager with 3 slots |
+| Kafka UI | <http://localhost:8080> | Topics and messages |
+| MongoDB | `mongodb://localhost:27017` | Results (connect with Compass, or use `mongosh` in the `mongo` container) |
+
+### Stop or remove the environment
+
+Stop the containers (data is kept):
+
+```powershell
+docker compose stop
+```
+
+Remove the containers **and all data** (Kafka topics, MongoDB data, Flink checkpoints):
+
+```powershell
+docker compose down -v
+```
+
+### What runs where
+
+| Container | Purpose |
+|---|---|
+| `broker` | Kafka 4.0 broker, reachable inside the Docker network as `broker:9092` |
+| `kcat` | Command-line Kafka client; this folder is mounted at `/examples`, so it can send the test data files |
+| `jobmanager`, `taskmanager` | Flink 1.20 cluster with 3 task slots |
+| `sql-client` | Flink SQL client, started on demand with `docker compose run --rm sql-client ...`; this folder is mounted at `/examples` |
+| `mongo` | MongoDB 8.0, reachable as `mongo:27017` inside the network and `localhost:27017` from your machine |
+| `kafka-ui` | Kafka web UI on <http://localhost:8080> |
+
 ## What's inside
 
 | Example | What you learn |
@@ -194,64 +252,6 @@ examples/
 ```
 
 Each example folder contains `job.sql` (the Flink SQL job), `data/` (test messages) and its README. The UDF case (03-06) also has a `udf/` folder with the Java source and a Dockerfile that builds the jar.
-
-## Installation
-
-### Prerequisites
-
-- **Docker Desktop** (with Docker Compose v2)
-- Optional: a Markdown tool to read the READMEs locally (see [Reading the READMEs](#reading-the-readmes-optional))
-- Optional: **MongoDB Compass**, to browse the results
-- About 3 GB of free disk space for the images
-
-All commands are run from **this folder** (the one that contains `docker-compose.yml`). They are written for **Windows PowerShell**; see [Running on macOS / Linux](#running-on-macos--linux) for the one difference.
-
-### Start the environment
-
-```powershell
-docker compose up -d --build
-```
-
-The first start builds the Flink image (downloading the two connector jars from Maven Central) and pulls the other images, which takes a few minutes.
-
-### Check that it works
-
-```powershell
-docker compose ps
-```
-
-You should see `broker`, `kcat`, `mongo`, `kafka-ui`, `jobmanager` and `taskmanager` running.
-
-| Tool | Address | What it shows |
-|---|---|---|
-| Flink Web UI | <http://localhost:8081> | Running jobs; should show 1 TaskManager with 3 slots |
-| Kafka UI | <http://localhost:8080> | Topics and messages |
-| MongoDB | `mongodb://localhost:27017` | Results (connect with Compass, or use `mongosh` in the `mongo` container) |
-
-### Stop or remove the environment
-
-Stop the containers (data is kept):
-
-```powershell
-docker compose stop
-```
-
-Remove the containers **and all data** (Kafka topics, MongoDB data, Flink checkpoints):
-
-```powershell
-docker compose down -v
-```
-
-### What runs where
-
-| Container | Purpose |
-|---|---|
-| `broker` | Kafka 4.0 broker, reachable inside the Docker network as `broker:9092` |
-| `kcat` | Command-line Kafka client; this folder is mounted at `/examples`, so it can send the test data files |
-| `jobmanager`, `taskmanager` | Flink 1.20 cluster with 3 task slots |
-| `sql-client` | Flink SQL client, started on demand with `docker compose run --rm sql-client ...`; this folder is mounted at `/examples` |
-| `mongo` | MongoDB 8.0, reachable as `mongo:27017` inside the network and `localhost:27017` from your machine |
-| `kafka-ui` | Kafka web UI on <http://localhost:8080> |
 
 ## How every example runs
 
