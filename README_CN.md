@@ -38,47 +38,56 @@ Markdown Viewer 直接在 Chrome 里渲染本机的文件，页面之间的链�
 
 | 示例 | 学什么 |
 |---|---|
-| [01 – Kafka → MongoDB](01-kafka-to-mongodb/README_CN.md) | 最基本的链路：Kafka source 表、MongoDB sink 表、`INSERT INTO … SELECT`、按主键 upsert |
-| [02 – Key 顺序与去重](02-key-ordering-and-dedup/README_CN.md) | 消息 key 与分区、按 key 保证顺序、只保留最新版本（Top-N） |
-| [03 – Routing & Filtering](03.%20Routing%20%26%20Filtering/README_CN.md) | 7 种路由与过滤模式，见下表 |
-| [04 – Manipulating & Enriching](04.%20Manipulating%20%26%20Enriching/README_CN.md) | 6 种流的加工方式，见下表 |
-| [05 – Aggregations](05.%20Aggregations/README_CN.md) | 8 种聚合方式，见下表 |
+| [01 – Kafka → MongoDB](01-kafka-to-mongodb/README_CN.md) | 第 1 部分：最基本的链路：Kafka source 表、MongoDB sink 表、`INSERT INTO … SELECT`、按主键 upsert。第 2 部分：消息 key 与分区、按 key 保证顺序、只保留最新版本（Top-N） |
+| [02 – Routing & Filtering](02.%20Routing%20%26%20Filtering/README_CN.md) | 7 种路由与过滤模式，见下表 |
+| [03 – Manipulating & Enriching](03.%20Manipulating%20%26%20Enriching/README_CN.md) | 6 种流的加工方式，见下表 |
+| [04 – Aggregations](04.%20Aggregations/README_CN.md) | 8 种聚合方式，见下表 |
+| [05 – Fault Tolerance & Recovery](05.%20Fault%20Tolerance%20%26%20Recovery/README_CN.md) | Checkpoint、重启策略、savepoint 与故障恢复，见下表 |
 
-**03 – Routing & Filtering** 包含：
-
-| Case | 学什么 |
-|---|---|
-| [01 – 拆分](03.%20Routing%20%26%20Filtering/01-split-stream/README_CN.md) | 用 `EXECUTE STATEMENT SET` 把一条流拆成多条 |
-| [02 – 合并](03.%20Routing%20%26%20Filtering/02-merge-streams/README_CN.md) | 用 `UNION ALL` 把结构不同的多条流合成一条 |
-| [03 – Interval join](03.%20Routing%20%26%20Filtering/03-interval-join/README_CN.md) | 两条流按时间区间关联；事件时间与 watermark |
-| [04 – 过滤](03.%20Routing%20%26%20Filtering/04-filter/README_CN.md) | `WHERE`、`IN`、`LIKE`，以及用 `COALESCE` 处理 NULL |
-| [05 – 去重](03.%20Routing%20%26%20Filtering/05-deduplicate/README_CN.md) | 用 `ROW_NUMBER() … WHERE rn = 1` 去掉重复事件 |
-| [06 – 窗口内去重](03.%20Routing%20%26%20Filtering/06-deduplicate-per-window/README_CN.md) | 滚动窗口（`TUMBLE`）加去重 |
-| [07 – MATCH_RECOGNIZE](03.%20Routing%20%26%20Filtering/07-match-recognize/README_CN.md) | 识别事件序列（模式匹配） |
-
-**04 – Manipulating & Enriching** 包含：
+**02 – Routing & Filtering** 包含：
 
 | Case | 学什么 |
 |---|---|
-| [01 – 事件排序](04.%20Manipulating%20%26%20Enriching/01-sort-events/README_CN.md) | 把乱序的事件按事件时间重新排好 |
-| [02 – 时间处理](04.%20Manipulating%20%26%20Enriching/02-handle-timestamps/README_CN.md) | epoch 和 AS400 `CYYMMDD` 日期；`TIMESTAMP` 与 `TIMESTAMP_LTZ`；时区 |
-| [03 – 取上一条事件](04.%20Manipulating%20%26%20Enriching/03-fetch-prior-events/README_CN.md) | 用 `LAG` 取同一个 key 的上一条事件 |
-| [04 – Map 处理](04.%20Manipulating%20%26%20Enriching/04-handle-maps/README_CN.md) | `MAP` 列、按 key 取值、`MAP_KEYS`、构造 map |
-| [05 – 数组展开](04.%20Manipulating%20%26%20Enriching/05-expand-arrays/README_CN.md) | 用 `CROSS JOIN UNNEST` 让数组每个元素变成一行 |
-| [06 – UDF](04.%20Manipulating%20%26%20Enriching/06-udf/README_CN.md) | 编写、编译和使用 Java 自定义函数 |
+| [01 – 拆分](02.%20Routing%20%26%20Filtering/01-split-stream/README_CN.md) | 用 `EXECUTE STATEMENT SET` 把一条流拆成多条 |
+| [02 – 合并](02.%20Routing%20%26%20Filtering/02-merge-streams/README_CN.md) | 用 `UNION ALL` 把结构不同的多条流合成一条 |
+| [03 – Interval join](02.%20Routing%20%26%20Filtering/03-interval-join/README_CN.md) | 两条流按时间区间关联；事件时间与 watermark |
+| [04 – 过滤](02.%20Routing%20%26%20Filtering/04-filter/README_CN.md) | `WHERE`、`IN`、`LIKE`，以及用 `COALESCE` 处理 NULL |
+| [05 – 去重](02.%20Routing%20%26%20Filtering/05-deduplicate/README_CN.md) | 用 `ROW_NUMBER() … WHERE rn = 1` 去掉重复事件 |
+| [06 – 窗口内去重](02.%20Routing%20%26%20Filtering/06-deduplicate-per-window/README_CN.md) | 滚动窗口（`TUMBLE`）加去重 |
+| [07 – MATCH_RECOGNIZE](02.%20Routing%20%26%20Filtering/07-match-recognize/README_CN.md) | 识别事件序列（模式匹配） |
 
-**05 – Aggregations** 包含：
+**03 – Manipulating & Enriching** 包含：
 
 | Case | 学什么 |
 |---|---|
-| [01 – 按 key 计数](05.%20Aggregations/01-count-by-key/README_CN.md) | 持续更新的 `GROUP BY` 结果 |
-| [02 – 按 key 取最小 / 最大值](05.%20Aggregations/02-min-max-by-key/README_CN.md) | 按 key 的 `MIN` / `MAX` |
-| [03 – 滚动窗口](05.%20Aggregations/03-tumbling-windows/README_CN.md) | 用 `TUMBLE` 做固定、不重叠的窗口 |
-| [04 – 滑动窗口](05.%20Aggregations/04-hopping-windows/README_CN.md) | 用 `HOP` 做重叠的窗口 |
-| [05 – 累积窗口](05.%20Aggregations/05-cumulating-windows/README_CN.md) | 用 `CUMULATE` 做按周期累计 |
-| [06 – OVER 聚合](05.%20Aggregations/06-over-aggregations/README_CN.md) | 为每条事件计算它之前一段时间内的聚合值 |
-| [07 – Top-N](05.%20Aggregations/07-top-n/README_CN.md) | 持续更新的排名 |
-| [08 – 窗口内 Top-N](05.%20Aggregations/08-top-n-per-window/README_CN.md) | 每个时间窗口内的排名 |
+| [01 – 事件排序](03.%20Manipulating%20%26%20Enriching/01-sort-events/README_CN.md) | 把乱序的事件按事件时间重新排好 |
+| [02 – 时间处理](03.%20Manipulating%20%26%20Enriching/02-handle-timestamps/README_CN.md) | epoch 和 AS400 `CYYMMDD` 日期；`TIMESTAMP` 与 `TIMESTAMP_LTZ`；时区 |
+| [03 – 取上一条事件](03.%20Manipulating%20%26%20Enriching/03-fetch-prior-events/README_CN.md) | 用 `LAG` 取同一个 key 的上一条事件 |
+| [04 – Map 处理](03.%20Manipulating%20%26%20Enriching/04-handle-maps/README_CN.md) | `MAP` 列、按 key 取值、`MAP_KEYS`、构造 map |
+| [05 – 数组展开](03.%20Manipulating%20%26%20Enriching/05-expand-arrays/README_CN.md) | 用 `CROSS JOIN UNNEST` 让数组每个元素变成一行 |
+| [06 – UDF](03.%20Manipulating%20%26%20Enriching/06-udf/README_CN.md) | 编写、编译和使用 Java 自定义函数 |
+
+**04 – Aggregations** 包含：
+
+| Case | 学什么 |
+|---|---|
+| [01 – 按 key 计数](04.%20Aggregations/01-count-by-key/README_CN.md) | 持续更新的 `GROUP BY` 结果 |
+| [02 – 按 key 取最小 / 最大值](04.%20Aggregations/02-min-max-by-key/README_CN.md) | 按 key 的 `MIN` / `MAX` |
+| [03 – 滚动窗口](04.%20Aggregations/03-tumbling-windows/README_CN.md) | 用 `TUMBLE` 做固定、不重叠的窗口 |
+| [04 – 滑动窗口](04.%20Aggregations/04-hopping-windows/README_CN.md) | 用 `HOP` 做重叠的窗口 |
+| [05 – 累积窗口](04.%20Aggregations/05-cumulating-windows/README_CN.md) | 用 `CUMULATE` 做按周期累计 |
+| [06 – OVER 聚合](04.%20Aggregations/06-over-aggregations/README_CN.md) | 为每条事件计算它之前一段时间内的聚合值 |
+| [07 – Top-N](04.%20Aggregations/07-top-n/README_CN.md) | 持续更新的排名 |
+| [08 – 窗口内 Top-N](04.%20Aggregations/08-top-n-per-window/README_CN.md) | 每个时间窗口内的排名 |
+
+**05 – Fault Tolerance & Recovery** 包含：
+
+| Case | 学什么 |
+|---|---|
+| [01 – Checkpoint 与自动重启](05.%20Fault%20Tolerance%20%26%20Recovery/01-checkpoint-auto-restart/README_CN.md) | TaskManager 崩溃：从最近的 checkpoint 重启，数据不丢也不重复计数 |
+| [02 – 重启策略](05.%20Fault%20Tolerance%20%26%20Recovery/02-restart-strategy/README_CN.md) | 毒消息、重启策略，以及用 `TRY_CAST` 做死信集合 |
+| [03 – Savepoint：停止与恢复](05.%20Fault%20Tolerance%20%26%20Recovery/03-savepoint-stop-resume/README_CN.md) | 主动停止作业，再带着状态恢复 |
+| [04 – 从 checkpoint 恢复](05.%20Fault%20Tolerance%20%26%20Recovery/04-resume-from-checkpoint/README_CN.md) | 没有 HA 时 JobManager 崩溃：手动从保留的 checkpoint 恢复 |
 
 **建议顺序**：01 → 02 → 03 → 04 → 05。每个项目的总览页里有它自己 case 的建议顺序。
 
@@ -90,13 +99,13 @@ examples/
 ├── docker/flink/Dockerfile     # 带 Kafka 和 MongoDB SQL connector 的 Flink 1.20 镜像
 ├── docs/images/                # README 里用到的截图
 ├── 01-kafka-to-mongodb/
-├── 02-key-ordering-and-dedup/
-├── 03. Routing & Filtering/
-├── 04. Manipulating & Enriching/
-└── 05. Aggregations/
+├── 02. Routing & Filtering/
+├── 03. Manipulating & Enriching/
+├── 04. Aggregations/
+└── 05. Fault Tolerance & Recovery/
 ```
 
-每个示例文件夹里有 `job.sql`（Flink SQL 作业）、`data/`（测试消息）和它的 README。UDF 的 case（04-06）还有一个 `udf/` 文件夹，里面是 Java 源码和用来编译 jar 的 Dockerfile。
+每个示例文件夹里有 `job.sql`（Flink SQL 作业）、`data/`（测试消息）和它的 README。UDF 的 case（03-06）还有一个 `udf/` 文件夹，里面是 Java 源码和用来编译 jar 的 Dockerfile。
 
 ## 安装
 

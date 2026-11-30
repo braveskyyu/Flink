@@ -38,47 +38,56 @@ Markdown Viewer renders the files straight from your disk in Chrome, with workin
 
 | Example | What you learn |
 |---|---|
-| [01 – Kafka → MongoDB](01-kafka-to-mongodb/README.md) | The basic pipeline: Kafka source table, MongoDB sink table, `INSERT INTO … SELECT`, upsert by primary key |
-| [02 – Key ordering and dedup](02-key-ordering-and-dedup/README.md) | Message keys and partitions, ordering per key, keeping only the newest version (Top-N) |
-| [03 – Routing & Filtering](03.%20Routing%20%26%20Filtering/README.md) | Seven routing and filtering patterns, listed below |
-| [04 – Manipulating & Enriching](04.%20Manipulating%20%26%20Enriching/README.md) | Six transformation patterns, listed below |
-| [05 – Aggregations](05.%20Aggregations/README.md) | Eight aggregation patterns, listed below |
+| [01 – Kafka → MongoDB](01-kafka-to-mongodb/README.md) | Part 1: the basic pipeline: Kafka source table, MongoDB sink table, `INSERT INTO … SELECT`, upsert by primary key. Part 2: message keys and partitions, ordering per key, keeping only the newest version (Top-N) |
+| [02 – Routing & Filtering](02.%20Routing%20%26%20Filtering/README.md) | Seven routing and filtering patterns, listed below |
+| [03 – Manipulating & Enriching](03.%20Manipulating%20%26%20Enriching/README.md) | Six transformation patterns, listed below |
+| [04 – Aggregations](04.%20Aggregations/README.md) | Eight aggregation patterns, listed below |
+| [05 – Fault Tolerance & Recovery](05.%20Fault%20Tolerance%20%26%20Recovery/README.md) | Checkpoints, restart strategies, savepoints and recovery, listed below |
 
-**03 – Routing & Filtering** contains:
-
-| Case | What you learn |
-|---|---|
-| [01 – Split a stream](03.%20Routing%20%26%20Filtering/01-split-stream/README.md) | One stream into several with `EXECUTE STATEMENT SET` |
-| [02 – Merge streams](03.%20Routing%20%26%20Filtering/02-merge-streams/README.md) | Several differently-shaped streams into one with `UNION ALL` |
-| [03 – Interval join](03.%20Routing%20%26%20Filtering/03-interval-join/README.md) | Joining two streams within a time range; event time and watermarks |
-| [04 – Filter](03.%20Routing%20%26%20Filtering/04-filter/README.md) | `WHERE`, `IN`, `LIKE`, and NULL handling with `COALESCE` |
-| [05 – Deduplicate](03.%20Routing%20%26%20Filtering/05-deduplicate/README.md) | Removing repeated events with `ROW_NUMBER() … WHERE rn = 1` |
-| [06 – Deduplicate per window](03.%20Routing%20%26%20Filtering/06-deduplicate-per-window/README.md) | Tumbling windows (`TUMBLE`) combined with deduplication |
-| [07 – MATCH_RECOGNIZE](03.%20Routing%20%26%20Filtering/07-match-recognize/README.md) | Detecting a sequence of events (pattern matching) |
-
-**04 – Manipulating & Enriching** contains:
+**02 – Routing & Filtering** contains:
 
 | Case | What you learn |
 |---|---|
-| [01 – Sort events](04.%20Manipulating%20%26%20Enriching/01-sort-events/README.md) | Re-ordering out-of-order events by event time |
-| [02 – Handle timestamps](04.%20Manipulating%20%26%20Enriching/02-handle-timestamps/README.md) | Epoch and AS400 `CYYMMDD` dates; `TIMESTAMP` vs `TIMESTAMP_LTZ`; time zones |
-| [03 – Fetch prior events](04.%20Manipulating%20%26%20Enriching/03-fetch-prior-events/README.md) | The previous event of the same key with `LAG` |
-| [04 – Handle maps](04.%20Manipulating%20%26%20Enriching/04-handle-maps/README.md) | `MAP` columns, key access, `MAP_KEYS`, building maps |
-| [05 – Expand arrays](04.%20Manipulating%20%26%20Enriching/05-expand-arrays/README.md) | One row per array element with `CROSS JOIN UNNEST` |
-| [06 – UDF](04.%20Manipulating%20%26%20Enriching/06-udf/README.md) | Writing, building and using a Java user-defined function |
+| [01 – Split a stream](02.%20Routing%20%26%20Filtering/01-split-stream/README.md) | One stream into several with `EXECUTE STATEMENT SET` |
+| [02 – Merge streams](02.%20Routing%20%26%20Filtering/02-merge-streams/README.md) | Several differently-shaped streams into one with `UNION ALL` |
+| [03 – Interval join](02.%20Routing%20%26%20Filtering/03-interval-join/README.md) | Joining two streams within a time range; event time and watermarks |
+| [04 – Filter](02.%20Routing%20%26%20Filtering/04-filter/README.md) | `WHERE`, `IN`, `LIKE`, and NULL handling with `COALESCE` |
+| [05 – Deduplicate](02.%20Routing%20%26%20Filtering/05-deduplicate/README.md) | Removing repeated events with `ROW_NUMBER() … WHERE rn = 1` |
+| [06 – Deduplicate per window](02.%20Routing%20%26%20Filtering/06-deduplicate-per-window/README.md) | Tumbling windows (`TUMBLE`) combined with deduplication |
+| [07 – MATCH_RECOGNIZE](02.%20Routing%20%26%20Filtering/07-match-recognize/README.md) | Detecting a sequence of events (pattern matching) |
 
-**05 – Aggregations** contains:
+**03 – Manipulating & Enriching** contains:
 
 | Case | What you learn |
 |---|---|
-| [01 – Count by key](05.%20Aggregations/01-count-by-key/README.md) | Continuously updated `GROUP BY` results |
-| [02 – Min / max by key](05.%20Aggregations/02-min-max-by-key/README.md) | `MIN` / `MAX` per key |
-| [03 – Tumbling windows](05.%20Aggregations/03-tumbling-windows/README.md) | Fixed, non-overlapping windows with `TUMBLE` |
-| [04 – Hopping windows](05.%20Aggregations/04-hopping-windows/README.md) | Overlapping windows with `HOP` |
-| [05 – Cumulating windows](05.%20Aggregations/05-cumulating-windows/README.md) | Running totals per period with `CUMULATE` |
-| [06 – OVER aggregations](05.%20Aggregations/06-over-aggregations/README.md) | An aggregate over the preceding time range, for every event |
-| [07 – Top-N](05.%20Aggregations/07-top-n/README.md) | A continuously updated ranking |
-| [08 – Top-N per window](05.%20Aggregations/08-top-n-per-window/README.md) | A ranking per time window |
+| [01 – Sort events](03.%20Manipulating%20%26%20Enriching/01-sort-events/README.md) | Re-ordering out-of-order events by event time |
+| [02 – Handle timestamps](03.%20Manipulating%20%26%20Enriching/02-handle-timestamps/README.md) | Epoch and AS400 `CYYMMDD` dates; `TIMESTAMP` vs `TIMESTAMP_LTZ`; time zones |
+| [03 – Fetch prior events](03.%20Manipulating%20%26%20Enriching/03-fetch-prior-events/README.md) | The previous event of the same key with `LAG` |
+| [04 – Handle maps](03.%20Manipulating%20%26%20Enriching/04-handle-maps/README.md) | `MAP` columns, key access, `MAP_KEYS`, building maps |
+| [05 – Expand arrays](03.%20Manipulating%20%26%20Enriching/05-expand-arrays/README.md) | One row per array element with `CROSS JOIN UNNEST` |
+| [06 – UDF](03.%20Manipulating%20%26%20Enriching/06-udf/README.md) | Writing, building and using a Java user-defined function |
+
+**04 – Aggregations** contains:
+
+| Case | What you learn |
+|---|---|
+| [01 – Count by key](04.%20Aggregations/01-count-by-key/README.md) | Continuously updated `GROUP BY` results |
+| [02 – Min / max by key](04.%20Aggregations/02-min-max-by-key/README.md) | `MIN` / `MAX` per key |
+| [03 – Tumbling windows](04.%20Aggregations/03-tumbling-windows/README.md) | Fixed, non-overlapping windows with `TUMBLE` |
+| [04 – Hopping windows](04.%20Aggregations/04-hopping-windows/README.md) | Overlapping windows with `HOP` |
+| [05 – Cumulating windows](04.%20Aggregations/05-cumulating-windows/README.md) | Running totals per period with `CUMULATE` |
+| [06 – OVER aggregations](04.%20Aggregations/06-over-aggregations/README.md) | An aggregate over the preceding time range, for every event |
+| [07 – Top-N](04.%20Aggregations/07-top-n/README.md) | A continuously updated ranking |
+| [08 – Top-N per window](04.%20Aggregations/08-top-n-per-window/README.md) | A ranking per time window |
+
+**05 – Fault Tolerance & Recovery** contains:
+
+| Case | What you learn |
+|---|---|
+| [01 – Checkpoint and automatic restart](05.%20Fault%20Tolerance%20%26%20Recovery/01-checkpoint-auto-restart/README.md) | A TaskManager crash: restart from the latest checkpoint without losing or double-counting data |
+| [02 – Restart strategy](05.%20Fault%20Tolerance%20%26%20Recovery/02-restart-strategy/README.md) | A poison message, restart strategies, and a dead letter collection with `TRY_CAST` |
+| [03 – Savepoint: stop and resume](05.%20Fault%20Tolerance%20%26%20Recovery/03-savepoint-stop-resume/README.md) | Stopping a job on purpose and resuming it with its state |
+| [04 – Resume from a checkpoint](05.%20Fault%20Tolerance%20%26%20Recovery/04-resume-from-checkpoint/README.md) | A JobManager crash without HA: resuming from a retained checkpoint by hand |
 
 **Suggested order**: 01 → 02 → 03 → 04 → 05. Each project's overview suggests an order for its own cases.
 
@@ -90,13 +99,13 @@ examples/
 ├── docker/flink/Dockerfile     # Flink 1.20 image with the Kafka and MongoDB SQL connectors
 ├── docs/images/                # screenshots used in the READMEs
 ├── 01-kafka-to-mongodb/
-├── 02-key-ordering-and-dedup/
-├── 03. Routing & Filtering/
-├── 04. Manipulating & Enriching/
-└── 05. Aggregations/
+├── 02. Routing & Filtering/
+├── 03. Manipulating & Enriching/
+├── 04. Aggregations/
+└── 05. Fault Tolerance & Recovery/
 ```
 
-Each example folder contains `job.sql` (the Flink SQL job), `data/` (test messages) and its README. The UDF case (04-06) also has a `udf/` folder with the Java source and a Dockerfile that builds the jar.
+Each example folder contains `job.sql` (the Flink SQL job), `data/` (test messages) and its README. The UDF case (03-06) also has a `udf/` folder with the Java source and a Dockerfile that builds the jar.
 
 ## Installation
 

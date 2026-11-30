@@ -1,0 +1,4 @@
+{"txn_id":"S01","acct_no":"A1001","amount":100.00}
+{"txn_id":"S02","acct_no":"A1002","amount":250.00}
+{"txn_id":"S03","acct_no":"A1001","amount":50.00}
+{"txn_id":"S04","acct_no":"A1003","amount":75.00}
