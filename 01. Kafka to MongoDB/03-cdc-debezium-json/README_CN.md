@@ -157,17 +157,41 @@ LN0002 从副本里消失了；PERSONAL 也从汇总里消失了，因为 LN0002
 
 ## 一个坑：副本里不要放每个事件都不同的元数据
 
-这个作业的第一版还用元数据列把变更时间也写进了副本：
+这个文件夹里的作业能正确删除 LN0002。但如果在副本里加上变更时间，删除就不生效了。比如在两张表和 `SELECT` 里都加上这一列元数据：
 
 ```sql
 source_ts  TIMESTAMP_LTZ(3) METADATA FROM 'value.source.timestamp' VIRTUAL
 ```
 
-加了这一列之后，**LN0002 的删除没有同步到副本**（汇总仍然是对的）。
+这一点实际测试过：加了这一列后，第 4 步之后 **LN0002 还留在 `loan_account_cdc` 里**，而 `loan_type_summary_cdc` 仍然是对的。
 
-原因：source 表没有主键，所以 Flink 在 MongoDB sink 前面加了一个 upsert materializer（`EXPLAIN` 里能看到 `upsertMaterialize=[true]`）。它会记住写出去的行，只有 DELETE 和某一行完全一样时才会删除。DELETE 那一行带的是删除事件的时间，不是当初新增时的时间，所以哪一行都对不上，就被丢掉了。
+**原因。** source 表没有主键，所以 Flink 在 MongoDB sink 前面加了一个 *upsert materializer*（`EXPLAIN` 里能看到 `upsertMaterialize=[true]`）。它会记住写出去的每一行；收到 DELETE 时，要在记住的行里找到**所有列都一模一样**的那一行，才把删除传给 MongoDB，找不到就丢掉。
 
-所以：做副本时只取这行数据本身的列。每个事件都不一样的值（`source.timestamp`、`ingestion-timestamp`）不要放进去。
+不加 `source_ts`（也就是这里的作业）：
+
+| | acct_no | loan_type | outstanding_bal | status |
+|---|---|---|---|---|
+| 记住的行（来自快照） | LN0002 | PERSONAL | 30000.00 | ACTIVE |
+| DELETE（来自 `before`） | LN0002 | PERSONAL | 30000.00 | ACTIVE |
+
+完全一样 → 删除生效。
+
+加了 `source_ts`：
+
+| | acct_no | loan_type | outstanding_bal | status | source_ts |
+|---|---|---|---|---|---|
+| 记住的行（来自快照） | LN0002 | PERSONAL | 30000.00 | ACTIVE | **09:00** |
+| DELETE（来自 `before`） | LN0002 | PERSONAL | 30000.00 | ACTIVE | **10:02** |
+
+`source_ts` 是每个**事件**发生的时间，新增和删除时不一样 → 对不上 → 删除被丢掉。
+
+**实际使用时。** Debezium 删除事件里的 `before` 就是这行最后一次写入时的样子，所以这行数据本身的列总能对上。只有“描述事件、而不是描述这行数据”的值才会出问题：
+
+| 可以放进副本 | 不要放进副本 |
+|---|---|
+| 表本身的列（`acct_no`、`outstanding_bal`、`status` 等），如果表里有 `last_updated` 这样的列也可以 | 每个事件都不同的元数据：`value.source.timestamp`、`value.ingestion-timestamp` |
+
+如果需要在 MongoDB 里记录最后变更时间，最简单的办法是源表本身有一个 `last_updated` 列：它在 `before` 和 `after` 里都有，前后能对上。
 
 ## 用真实 Debezium topic 时要注意
 

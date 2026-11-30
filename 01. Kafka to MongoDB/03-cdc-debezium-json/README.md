@@ -155,19 +155,43 @@ LN0002 is gone from the replica, and PERSONAL is gone from the summary, because 
 
 **5. Stop the job**: Flink UI (<http://localhost:8081>) → `example-01-cdc-debezium-json` → Cancel Job.
 
-## Pitfall: per-event metadata in a replica
+## Pitfall: do not put per-event metadata into a replica
 
-A first version of this job also read the time of the change into the replica, with a metadata column:
+The job in this folder deletes LN0002 correctly. It stops doing so if you add the time of the change to the replica, for example with this metadata column in both tables and in the `SELECT`:
 
 ```sql
 source_ts  TIMESTAMP_LTZ(3) METADATA FROM 'value.source.timestamp' VIRTUAL
 ```
 
-With that column, the **delete of LN0002 did not reach the replica** (the summary was still correct).
+This was tested: with that column, after step 4 **LN0002 is still in `loan_account_cdc`**, while `loan_type_summary_cdc` is still correct.
 
-The reason: the source table has no primary key, so Flink puts an upsert materializer in front of the MongoDB sink (`EXPLAIN` shows `upsertMaterialize=[true]`). It remembers the rows it has written and removes one only when a DELETE matches it exactly. The DELETE row carries the timestamp of the delete event, not the timestamp of the original insert, so it matched nothing and was dropped.
+**Why.** The source table has no primary key, so Flink puts an *upsert materializer* in front of the MongoDB sink (`EXPLAIN` shows `upsertMaterialize=[true]`). It remembers every row it has written, and when a DELETE comes in, it looks for a remembered row in which **every column is the same**. Only then is the delete passed on to MongoDB; otherwise it is dropped.
 
-So: for a replica, take only the row's own columns. Values that are different for every event (`source.timestamp`, `ingestion-timestamp`) do not belong in it.
+Without `source_ts` (the job as it is here):
+
+| | acct_no | loan_type | outstanding_bal | status |
+|---|---|---|---|---|
+| Remembered (from the snapshot) | LN0002 | PERSONAL | 30000.00 | ACTIVE |
+| DELETE (from `before`) | LN0002 | PERSONAL | 30000.00 | ACTIVE |
+
+Identical → the delete is applied.
+
+With `source_ts`:
+
+| | acct_no | loan_type | outstanding_bal | status | source_ts |
+|---|---|---|---|---|---|
+| Remembered (from the snapshot) | LN0002 | PERSONAL | 30000.00 | ACTIVE | **09:00** |
+| DELETE (from `before`) | LN0002 | PERSONAL | 30000.00 | ACTIVE | **10:02** |
+
+`source_ts` is the time of each **event**, so it is different for the insert and for the delete → no match → the delete is dropped.
+
+**In practice.** Debezium's `before` of a delete is the row as it was last written, so the row's own columns always match. Problems only come from values that describe the event rather than the row:
+
+| Fine in a replica | Not in a replica |
+|---|---|
+| The table's own columns (`acct_no`, `outstanding_bal`, `status`, …), including a `last_updated` column if the table has one | Metadata that changes with every event: `value.source.timestamp`, `value.ingestion-timestamp` |
+
+If you need the time of the last change in MongoDB, the simplest way is a `last_updated` column in the source table itself: it is part of `before` and `after`, so it matches.
 
 ## Notes for real Debezium topics
 
