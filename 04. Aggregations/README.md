@@ -4,13 +4,13 @@
 
 [⬆ Examples home](../README.md)
 
-Stateful aggregations on event streams with Flink SQL: running counts, min / max, three kinds of time windows, OVER aggregations and Top-N rankings. All 8 cases use banking-style sample data.
+Stateful aggregations on event streams with Flink SQL: running counts, min / max, three kinds of time windows, OVER aggregations, Top-N rankings and state TTL. All 9 cases use banking-style sample data.
 
 ```
 sample data ─(kcat)─► Kafka topic ─► Flink SQL job ─► MongoDB (database agg)
 ```
 
-## The 8 cases
+## The 9 cases
 
 | # | Folder | Topic | Banking scenario | Key SQL |
 |---|---|---|---|---|
@@ -22,8 +22,9 @@ sample data ─(kcat)─► Kafka topic ─► Flink SQL job ─► MongoDB (dat
 | 6 | [06-over-aggregations](06-over-aggregations/README.md) | OVER aggregations | Velocity check: transactions in the hour before each one | `OVER (... RANGE BETWEEN ...)` |
 | 7 | [07-top-n](07-top-n/README.md) | Top-N | Top 3 merchants by total spend | `ROW_NUMBER() ... <= 3` |
 | 8 | [08-top-n-per-window](08-top-n-per-window/README.md) | Top-N per window | Top 2 merchants in each hour | `TUMBLE` + `ROW_NUMBER` |
+| 9 | [09-state-ttl](09-state-ttl/README.md) | State TTL | Forget accounts with no transaction for a while, and what that costs | `STATE_TTL` hint / `table.exec.state.ttl` |
 
-**Suggested order**: 1 → 2 → 7 → 3 → 4 → 5 → 8 → 6.
+**Suggested order**: 1 → 2 → 7 → 3 → 4 → 5 → 8 → 6 → 9.
 1, 2 and 7 are continuously updating results without time; 3, 4, 5 and 8 use windows; 6 adds a value to every event.
 
 ## Before you start
@@ -36,7 +37,7 @@ The environment must be running; see [Installation](../README.md#installation) o
 |---|---|---|
 | When rows are emitted | Every time an input row changes the result | Once per window, when the watermark passes the window end |
 | Can a result change later? | Yes, it is updated in place | No, it is final |
-| State | Kept for every key, forever (use a state TTL in production) | Dropped when the window closes |
+| State | Kept for every key, forever (use a [state TTL](09-state-ttl/README.md) in production) | Dropped when the window closes |
 | Needs event time? | No | Yes |
 
 Because results change or arrive per key and window, every sink has a primary key and writes in upsert mode.

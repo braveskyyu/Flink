@@ -177,10 +177,10 @@ docker compose down -v
 
 | 示例 | 学什么 |
 |---|---|
-| [01 – Kafka to MongoDB](01.%20Kafka%20to%20MongoDB/README_CN.md) | 最基本的链路，以及顺序与去重，见下表 |
+| [01 – Kafka to MongoDB](01.%20Kafka%20to%20MongoDB/README_CN.md) | 最基本的链路、顺序与去重，以及 CDC，见下表 |
 | [02 – Routing & Filtering](02.%20Routing%20%26%20Filtering/README_CN.md) | 7 种路由与过滤模式，见下表 |
 | [03 – Manipulating & Enriching](03.%20Manipulating%20%26%20Enriching/README_CN.md) | 6 种流的加工方式，见下表 |
-| [04 – Aggregations](04.%20Aggregations/README_CN.md) | 8 种聚合方式，见下表 |
+| [04 – Aggregations](04.%20Aggregations/README_CN.md) | 8 种聚合方式和状态 TTL，见下表 |
 | [05 – Fault Tolerance & Recovery](05.%20Fault%20Tolerance%20%26%20Recovery/README_CN.md) | Checkpoint、重启策略、savepoint 与故障恢复，见下表 |
 
 **01 – Kafka to MongoDB** 包含：
@@ -189,6 +189,7 @@ docker compose down -v
 |---|---|
 | [01 – Basic pipeline](01.%20Kafka%20to%20MongoDB/01-basic-pipeline/README_CN.md) | Kafka source 表、MongoDB sink 表、`INSERT INTO … SELECT`、按主键 upsert |
 | [02 – Key ordering and deduplication](01.%20Kafka%20to%20MongoDB/02-key-ordering-and-dedup/README_CN.md) | 消息 key 与分区、按 key 保证顺序、只保留最新版本（Top-N） |
+| [03 – CDC with debezium-json](01.%20Kafka%20to%20MongoDB/03-cdc-debezium-json/README_CN.md) | 把 Debezium 捕获的数据库变更（新增、修改、删除）应用到 MongoDB；在 changelog 上做聚合 |
 
 **02 – Routing & Filtering** 包含：
 
@@ -225,6 +226,7 @@ docker compose down -v
 | [06 – OVER 聚合](04.%20Aggregations/06-over-aggregations/README_CN.md) | 为每条事件计算它之前一段时间内的聚合值 |
 | [07 – Top-N](04.%20Aggregations/07-top-n/README_CN.md) | 持续更新的排名 |
 | [08 – 窗口内 Top-N](04.%20Aggregations/08-top-n-per-window/README_CN.md) | 每个时间窗口内的排名 |
+| [09 – 状态 TTL](04.%20Aggregations/09-state-ttl/README_CN.md) | 让 Flink 忘掉不再更新的 key，以及这样做的代价 |
 
 **05 – Fault Tolerance & Recovery** 包含：
 

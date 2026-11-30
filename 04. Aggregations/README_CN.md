@@ -4,13 +4,13 @@
 
 [⬆ 返回首页](../README_CN.md)
 
-用 Flink SQL 在事件流上做有状态的聚合：持续更新的计数、最小 / 最大值、三种时间窗口、OVER 聚合和 Top-N 排名。8 个 case 都使用银行场景的数据。
+用 Flink SQL 在事件流上做有状态的聚合：持续更新的计数、最小 / 最大值、三种时间窗口、OVER 聚合、Top-N 排名和状态 TTL。9 个 case 都使用银行场景的数据。
 
 ```
 测试数据 ─(kcat)─► Kafka topic ─► Flink SQL 作业 ─► MongoDB（数据库 agg）
 ```
 
-## 8 个 case
+## 9 个 case
 
 | # | 文件夹 | 学什么 | 银行场景 | 关键 SQL |
 |---|---|---|---|---|
@@ -22,8 +22,9 @@
 | 6 | [06-over-aggregations](06-over-aggregations/README_CN.md) | OVER 聚合 | 交易频率检查：每笔交易前 1 小时内的交易 | `OVER (... RANGE BETWEEN ...)` |
 | 7 | [07-top-n](07-top-n/README_CN.md) | Top-N | 总消费额前 3 名的商户 | `ROW_NUMBER() ... <= 3` |
 | 8 | [08-top-n-per-window](08-top-n-per-window/README_CN.md) | 窗口内 Top-N | 每小时消费额前 2 名的商户 | `TUMBLE` + `ROW_NUMBER` |
+| 9 | [09-state-ttl](09-state-ttl/README_CN.md) | 状态 TTL | 一段时间没有交易的账户，让 Flink 忘掉它的状态，以及这样做的代价 | `STATE_TTL` hint / `table.exec.state.ttl` |
 
-**建议顺序**：1 → 2 → 7 → 3 → 4 → 5 → 8 → 6。
+**建议顺序**：1 → 2 → 7 → 3 → 4 → 5 → 8 → 6 → 9。
 1、2、7 是不涉及时间、持续更新的结果；3、4、5、8 用到窗口；6 是给每一条事件加上聚合值。
 
 ## 开始之前
@@ -36,7 +37,7 @@
 |---|---|---|
 | 什么时候输出 | 每当一条输入改变了结果 | 每个窗口输出一次，在 watermark 超过窗口结束时间时 |
 | 之后还会变吗 | 会，原地更新 | 不会，是最终结果 |
-| 状态 | 每个 key 一直保存（生产环境要配状态 TTL） | 窗口关闭后清理 |
+| 状态 | 每个 key 一直保存（生产环境要配[状态 TTL](09-state-ttl/README_CN.md)） | 窗口关闭后清理 |
 | 需要事件时间吗 | 不需要 | 需要 |
 
 因为结果会按 key 和窗口更新或到达，每个 sink 都定义了主键，以 upsert 方式写入。

@@ -177,10 +177,10 @@ docker compose down -v
 
 | Example | What you learn |
 |---|---|
-| [01 – Kafka to MongoDB](01.%20Kafka%20to%20MongoDB/README.md) | The basic pipeline, then ordering and deduplication, listed below |
+| [01 – Kafka to MongoDB](01.%20Kafka%20to%20MongoDB/README.md) | The basic pipeline, ordering and deduplication, and CDC, listed below |
 | [02 – Routing & Filtering](02.%20Routing%20%26%20Filtering/README.md) | Seven routing and filtering patterns, listed below |
 | [03 – Manipulating & Enriching](03.%20Manipulating%20%26%20Enriching/README.md) | Six transformation patterns, listed below |
-| [04 – Aggregations](04.%20Aggregations/README.md) | Eight aggregation patterns, listed below |
+| [04 – Aggregations](04.%20Aggregations/README.md) | Eight aggregation patterns and state TTL, listed below |
 | [05 – Fault Tolerance & Recovery](05.%20Fault%20Tolerance%20%26%20Recovery/README.md) | Checkpoints, restart strategies, savepoints and recovery, listed below |
 
 **01 – Kafka to MongoDB** contains:
@@ -189,6 +189,7 @@ docker compose down -v
 |---|---|
 | [01 – Basic pipeline](01.%20Kafka%20to%20MongoDB/01-basic-pipeline/README.md) | Kafka source table, MongoDB sink table, `INSERT INTO … SELECT`, upsert by primary key |
 | [02 – Key ordering and deduplication](01.%20Kafka%20to%20MongoDB/02-key-ordering-and-dedup/README.md) | Message keys and partitions, ordering per key, keeping only the newest version (Top-N) |
+| [03 – CDC with debezium-json](01.%20Kafka%20to%20MongoDB/03-cdc-debezium-json/README.md) | Applying database changes (insert, update, delete) from Debezium to MongoDB; aggregations on a changelog |
 
 **02 – Routing & Filtering** contains:
 
@@ -225,6 +226,7 @@ docker compose down -v
 | [06 – OVER aggregations](04.%20Aggregations/06-over-aggregations/README.md) | An aggregate over the preceding time range, for every event |
 | [07 – Top-N](04.%20Aggregations/07-top-n/README.md) | A continuously updated ranking |
 | [08 – Top-N per window](04.%20Aggregations/08-top-n-per-window/README.md) | A ranking per time window |
+| [09 – State TTL](04.%20Aggregations/09-state-ttl/README.md) | Letting Flink forget keys that are no longer updated, and what that costs |
 
 **05 – Fault Tolerance & Recovery** contains:
 
