@@ -91,7 +91,18 @@ References (official documentation):
 - [Flink 1.20 – Formats](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/formats/overview/) (CSV, JSON, Avro, Parquet, ORC)
 - [Apache Iceberg – Flink](https://iceberg.apache.org/docs/latest/flink/), [Apache Paimon – Flink](https://paimon.apache.org/docs/master/flink/quick-start/), [Apache Hudi – Flink](https://hudi.apache.org/docs/flink-quick-start-guide/)
 
-## Reading the READMEs (optional)
+## Installation
+
+### Prerequisites
+
+- **Docker Desktop** (with Docker Compose v2)
+- Optional: a Markdown tool to read the READMEs locally (see [Reading the READMEs](#reading-the-readmes-optional))
+- Optional: **MongoDB Compass**, to browse the results
+- About 3 GB of free disk space for the images
+
+All commands are run from **this folder** (the one that contains `docker-compose.yml`). They are written for **Windows PowerShell**; see [Running on macOS / Linux](#running-on-macos--linux) for the one difference.
+
+### Reading the READMEs (optional)
 
 The READMEs are plain Markdown. You can read them on GitHub, or open your local copy in any Markdown tool that renders tables and follows links between pages, for example:
 
@@ -102,7 +113,7 @@ The READMEs are plain Markdown. You can read them on GitHub, or open your local 
 - **IntelliJ IDEA** / other JetBrains IDEs (built-in Markdown preview)
 - **Markdown Viewer** extension for Chrome (set-up below)
 
-### Optional: Markdown Viewer in Chrome
+#### Optional: Markdown Viewer in Chrome
 
 Markdown Viewer renders the files straight from your disk in Chrome, with working links between pages and a GitHub-like layout. To set it up:
 
@@ -114,17 +125,6 @@ Markdown Viewer renders the files straight from your disk in Chrome, with workin
    - width: **FULL** (uses the whole window, so wide tables and commands fit)
 
 <img src="docs/images/markdown-viewer-settings.png" alt="Markdown Viewer settings: THEME tab, GITHUB theme, FULL width" width="420">
-
-## Installation
-
-### Prerequisites
-
-- **Docker Desktop** (with Docker Compose v2)
-- Optional: a Markdown tool to read the READMEs locally (see [Reading the READMEs](#reading-the-readmes-optional))
-- Optional: **MongoDB Compass**, to browse the results
-- About 3 GB of free disk space for the images
-
-All commands are run from **this folder** (the one that contains `docker-compose.yml`). They are written for **Windows PowerShell**; see [Running on macOS / Linux](#running-on-macos--linux) for the one difference.
 
 ### Start the environment
 

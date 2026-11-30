@@ -91,7 +91,18 @@ env.execute("fraud-detection");
 - [Flink 1.20 – Formats](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/connectors/table/formats/overview/)（CSV、JSON、Avro、Parquet、ORC）
 - [Apache Iceberg – Flink](https://iceberg.apache.org/docs/latest/flink/)、[Apache Paimon – Flink](https://paimon.apache.org/docs/master/flink/quick-start/)、[Apache Hudi – Flink](https://hudi.apache.org/docs/flink-quick-start-guide/)
 
-## 阅读 README（可选）
+## 安装
+
+### 前提条件
+
+- **Docker Desktop**（带 Docker Compose v2）
+- 可选：一个 Markdown 工具，用来在本地阅读 README（见[阅读 README](#阅读-readme可选)）
+- 可选：**MongoDB Compass**，用来查看结果
+- 大约 3 GB 磁盘空间，用于存放镜像
+
+所有命令都在**本文件夹**（包含 `docker-compose.yml` 的目录）执行。命令按 **Windows PowerShell** 编写，唯一的区别见[在 macOS / Linux 上运行](#在-macos--linux-上运行)。
+
+### 阅读 README（可选）
 
 README 都是普通的 Markdown 文件。可以直接在 GitHub 上看，也可以用任何能渲染表格、能点击页面间链接的 Markdown 工具打开本地文件，例如：
 
@@ -102,7 +113,7 @@ README 都是普通的 Markdown 文件。可以直接在 GitHub 上看，也可�
 - **IntelliJ IDEA** 等 JetBrains IDE（自带 Markdown 预览）
 - Chrome 的 **Markdown Viewer** 扩展（设置方法见下）
 
-### 可选：在 Chrome 里用 Markdown Viewer
+#### 可选：在 Chrome 里用 Markdown Viewer
 
 Markdown Viewer 直接在 Chrome 里渲染本机的文件，页面之间的链接可以点击，排版接近 GitHub。设置方法：
 
@@ -114,17 +125,6 @@ Markdown Viewer 直接在 Chrome 里渲染本机的文件，页面之间的链�
    - 宽度：**FULL**（使用整个窗口宽度，较宽的表格和命令也能完整显示）
 
 <img src="docs/images/markdown-viewer-settings.png" alt="Markdown Viewer 设置：THEME 标签页、GITHUB 主题、FULL 宽度" width="420">
-
-## 安装
-
-### 前提条件
-
-- **Docker Desktop**（带 Docker Compose v2）
-- 可选：一个 Markdown 工具，用来在本地阅读 README（见[阅读 README](#阅读-readme可选)）
-- 可选：**MongoDB Compass**，用来查看结果
-- 大约 3 GB 磁盘空间，用于存放镜像
-
-所有命令都在**本文件夹**（包含 `docker-compose.yml` 的目录）执行。命令按 **Windows PowerShell** 编写，唯一的区别见[在 macOS / Linux 上运行](#在-macos--linux-上运行)。
 
 ### 启动环境
 
