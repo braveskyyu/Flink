@@ -1,5 +1,5 @@
 -- =====================================================================
--- Example 01, part 1: read JSON from a Kafka topic with Flink SQL and write it to MongoDB
+-- 01-01 Basic pipeline: read JSON from a Kafka topic with Flink SQL and write it to MongoDB
 --   Input  (Kafka topic)       : loan-account
 --   Output (MongoDB collection): bank.loan_account
 -- =====================================================================

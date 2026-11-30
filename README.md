@@ -119,11 +119,18 @@ Markdown Viewer renders the files straight from your disk in Chrome, with workin
 
 | Example | What you learn |
 |---|---|
-| [01 – Kafka → MongoDB](01-kafka-to-mongodb/README.md) | Part 1: the basic pipeline: Kafka source table, MongoDB sink table, `INSERT INTO … SELECT`, upsert by primary key. Part 2: message keys and partitions, ordering per key, keeping only the newest version (Top-N) |
+| [01 – Kafka to MongoDB](01.%20Kafka%20to%20MongoDB/README.md) | The basic pipeline, then ordering and deduplication, listed below |
 | [02 – Routing & Filtering](02.%20Routing%20%26%20Filtering/README.md) | Seven routing and filtering patterns, listed below |
 | [03 – Manipulating & Enriching](03.%20Manipulating%20%26%20Enriching/README.md) | Six transformation patterns, listed below |
 | [04 – Aggregations](04.%20Aggregations/README.md) | Eight aggregation patterns, listed below |
 | [05 – Fault Tolerance & Recovery](05.%20Fault%20Tolerance%20%26%20Recovery/README.md) | Checkpoints, restart strategies, savepoints and recovery, listed below |
+
+**01 – Kafka to MongoDB** contains:
+
+| Case | What you learn |
+|---|---|
+| [01 – Basic pipeline](01.%20Kafka%20to%20MongoDB/01-basic-pipeline/README.md) | Kafka source table, MongoDB sink table, `INSERT INTO … SELECT`, upsert by primary key |
+| [02 – Key ordering and deduplication](01.%20Kafka%20to%20MongoDB/02-key-ordering-and-dedup/README.md) | Message keys and partitions, ordering per key, keeping only the newest version (Top-N) |
 
 **02 – Routing & Filtering** contains:
 
@@ -179,7 +186,7 @@ examples/
 ├── docker-compose.yml          # Kafka, Flink, MongoDB, kcat, Kafka UI
 ├── docker/flink/Dockerfile     # Flink 1.20 image with the Kafka and MongoDB SQL connectors
 ├── docs/images/                # screenshots used in the READMEs
-├── 01-kafka-to-mongodb/
+├── 01. Kafka to MongoDB/
 ├── 02. Routing & Filtering/
 ├── 03. Manipulating & Enriching/
 ├── 04. Aggregations/
@@ -252,11 +259,11 @@ Each example README has the exact commands. They always follow the same 4 steps:
 
 1. **Send test data to Kafka** with kcat, which reads the file from the mounted folder:
    ```powershell
-   docker exec kcat kcat -b broker:9092 -t loan-account -P -l "/examples/01-kafka-to-mongodb/data/loan-account.jsonl"
+   docker exec kcat kcat -b broker:9092 -t loan-account -P -l "/examples/01. Kafka to MongoDB/01-basic-pipeline/data/loan-account.txt"
    ```
 2. **Submit the Flink SQL job**:
    ```powershell
-   docker compose run --rm sql-client bin/sql-client.sh -f /examples/01-kafka-to-mongodb/job.sql
+   docker compose run --rm sql-client bin/sql-client.sh -f "/examples/01. Kafka to MongoDB/01-basic-pipeline/job.sql"
    ```
 3. **Check the result in MongoDB**, with Compass or with `mongosh`:
    ```powershell

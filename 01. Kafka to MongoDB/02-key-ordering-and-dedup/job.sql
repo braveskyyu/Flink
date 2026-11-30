@@ -1,7 +1,7 @@
 -- =====================================================================
--- Example 01, part 2: message key for ordering + deduplication by version (stop old data overwriting new data)
+-- 01-02 Key ordering and dedup: message key for ordering + deduplication by version (stop old data overwriting new data)
 --   Input  (Kafka topic)        : loan-account-v2 (message key = account number)
---   Output (MongoDB collections): bank.loan_account_naive  - no dedup, the last message processed wins (as in part 1)
+--   Output (MongoDB collections): bank.loan_account_naive  - no dedup, the last message processed wins (as in 01-01)
 --                                 bank.loan_account_v2     - dedup by version, only the newest version is kept
 -- One job writes both collections so they can be compared.
 -- =====================================================================

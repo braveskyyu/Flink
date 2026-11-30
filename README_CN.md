@@ -119,11 +119,18 @@ Markdown Viewer 直接在 Chrome 里渲染本机的文件，页面之间的链�
 
 | 示例 | 学什么 |
 |---|---|
-| [01 – Kafka → MongoDB](01-kafka-to-mongodb/README_CN.md) | 第 1 部分：最基本的链路：Kafka source 表、MongoDB sink 表、`INSERT INTO … SELECT`、按主键 upsert。第 2 部分：消息 key 与分区、按 key 保证顺序、只保留最新版本（Top-N） |
+| [01 – Kafka to MongoDB](01.%20Kafka%20to%20MongoDB/README_CN.md) | 最基本的链路，以及顺序与去重，见下表 |
 | [02 – Routing & Filtering](02.%20Routing%20%26%20Filtering/README_CN.md) | 7 种路由与过滤模式，见下表 |
 | [03 – Manipulating & Enriching](03.%20Manipulating%20%26%20Enriching/README_CN.md) | 6 种流的加工方式，见下表 |
 | [04 – Aggregations](04.%20Aggregations/README_CN.md) | 8 种聚合方式，见下表 |
 | [05 – Fault Tolerance & Recovery](05.%20Fault%20Tolerance%20%26%20Recovery/README_CN.md) | Checkpoint、重启策略、savepoint 与故障恢复，见下表 |
+
+**01 – Kafka to MongoDB** 包含：
+
+| Case | 学什么 |
+|---|---|
+| [01 – Basic pipeline](01.%20Kafka%20to%20MongoDB/01-basic-pipeline/README_CN.md) | Kafka source 表、MongoDB sink 表、`INSERT INTO … SELECT`、按主键 upsert |
+| [02 – Key ordering and deduplication](01.%20Kafka%20to%20MongoDB/02-key-ordering-and-dedup/README_CN.md) | 消息 key 与分区、按 key 保证顺序、只保留最新版本（Top-N） |
 
 **02 – Routing & Filtering** 包含：
 
@@ -179,7 +186,7 @@ examples/
 ├── docker-compose.yml          # Kafka、Flink、MongoDB、kcat、Kafka UI
 ├── docker/flink/Dockerfile     # 带 Kafka 和 MongoDB SQL connector 的 Flink 1.20 镜像
 ├── docs/images/                # README 里用到的截图
-├── 01-kafka-to-mongodb/
+├── 01. Kafka to MongoDB/
 ├── 02. Routing & Filtering/
 ├── 03. Manipulating & Enriching/
 ├── 04. Aggregations/
@@ -252,11 +259,11 @@ docker compose down -v
 
 1. **往 Kafka 发测试数据**：kcat 直接读取挂载目录里的文件。
    ```powershell
-   docker exec kcat kcat -b broker:9092 -t loan-account -P -l "/examples/01-kafka-to-mongodb/data/loan-account.jsonl"
+   docker exec kcat kcat -b broker:9092 -t loan-account -P -l "/examples/01. Kafka to MongoDB/01-basic-pipeline/data/loan-account.txt"
    ```
 2. **提交 Flink SQL 作业**：
    ```powershell
-   docker compose run --rm sql-client bin/sql-client.sh -f /examples/01-kafka-to-mongodb/job.sql
+   docker compose run --rm sql-client bin/sql-client.sh -f "/examples/01. Kafka to MongoDB/01-basic-pipeline/job.sql"
    ```
 3. **在 MongoDB 里看结果**，用 Compass 或 `mongosh`：
    ```powershell

@@ -123,4 +123,4 @@ All 4 valid transactions are counted, and `P03` is kept aside in `ft02_bad_txn`.
 | Does a restart help? | Yes, the next attempt usually works ([case 1](../01-checkpoint-auto-restart/README.md)) | No, the same message fails every time |
 | What to do | Choose a restart strategy with enough attempts and delay | Handle bad data in the SQL: `TRY_CAST`, `COALESCE`, filters, a dead letter table |
 
-For JSON that cannot be parsed at all, the Kafka source option `'json.ignore-parse-errors' = 'true'` skips the message (used in example 01). The message is then silently dropped; a dead letter table keeps it.
+For JSON that cannot be parsed at all, the Kafka source option `'json.ignore-parse-errors' = 'true'` skips the message (used in [01-01](../../01.%20Kafka%20to%20MongoDB/01-basic-pipeline/README.md)). The message is then silently dropped; a dead letter table keeps it.
