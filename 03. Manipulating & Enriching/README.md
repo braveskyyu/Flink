@@ -76,7 +76,7 @@ With only a few sample messages, some of the 3 default partitions would stay emp
 Stop the job, then delete the case's topics and collections (replace `me04` with the case number):
 
 ```powershell
-docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list | Select-String '^me04\.' | ForEach-Object { docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic $_.Line }
+docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list | Select-String '^me04\.' | ForEach-Object { docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic $_.Line --if-exists }
 ```
 
 ```powershell

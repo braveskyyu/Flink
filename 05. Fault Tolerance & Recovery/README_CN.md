@@ -160,7 +160,7 @@ docker compose exec jobmanager ./bin/flink list -r
 先停掉作业，再删掉这个 case 的 topic 和集合（把 `ft01` 换成对应的 case 编号）：
 
 ```powershell
-docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic ft01.txn
+docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic ft01.txn --if-exists
 ```
 
 ```powershell

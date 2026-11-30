@@ -85,7 +85,7 @@ The case README includes the command. Each data file also ends with one later "t
 Stop the job, then delete the case's topics and collections (replace `ag03` with the case number):
 
 ```powershell
-docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list | Select-String '^ag03\.' | ForEach-Object { docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic $_.Line }
+docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list | Select-String '^ag03\.' | ForEach-Object { docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic $_.Line --if-exists }
 ```
 
 ```powershell

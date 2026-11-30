@@ -160,7 +160,7 @@ In the Flink UI (<http://localhost:8081>), open a job and look at:
 Stop the job, then delete the case's topic and collections (replace `ft01` with the case number):
 
 ```powershell
-docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic ft01.txn
+docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic ft01.txn --if-exists
 ```
 
 ```powershell

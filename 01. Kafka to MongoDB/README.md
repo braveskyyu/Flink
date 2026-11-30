@@ -37,7 +37,7 @@ You can browse the results in **MongoDB Compass**: connect to `mongodb://localho
 Jobs read their topics from the earliest offset (`earliest-offset`). To start over, stop the job, then delete the case's topic and collections. For case 01:
 
 ```powershell
-docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic loan-account
+docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic loan-account --if-exists
 ```
 
 ```powershell
@@ -47,7 +47,7 @@ docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9
 For case 02:
 
 ```powershell
-docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic loan-account-v2
+docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic loan-account-v2 --if-exists
 ```
 
 ```powershell

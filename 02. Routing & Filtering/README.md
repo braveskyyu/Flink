@@ -103,7 +103,7 @@ In production this is usually handled with an idle timeout instead, for example 
 Jobs read their topics from the earliest offset (`earliest-offset`). To start over, stop the job, then delete the case's topics and collections (replace `rf04` with the case number):
 
 ```powershell
-docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list | Select-String '^rf04\.' | ForEach-Object { docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic $_.Line }
+docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list | Select-String '^rf04\.' | ForEach-Object { docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic $_.Line --if-exists }
 ```
 
 ```powershell

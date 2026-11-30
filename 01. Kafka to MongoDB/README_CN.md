@@ -37,7 +37,7 @@
 作业从最早的 offset（`earliest-offset`）读 topic。要重新开始，先停掉作业，再删掉这个 case 的 topic 和集合。Case 01：
 
 ```powershell
-docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic loan-account
+docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic loan-account --if-exists
 ```
 
 ```powershell
@@ -47,7 +47,7 @@ docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9
 Case 02：
 
 ```powershell
-docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic loan-account-v2
+docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic loan-account-v2 --if-exists
 ```
 
 ```powershell

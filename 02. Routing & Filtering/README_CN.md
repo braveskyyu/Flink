@@ -103,7 +103,7 @@ docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9
 作业是从 topic 最早的消息开始读的（`earliest-offset`）。想从头再来，先停掉作业，再删除这个 case 的 topic 和集合（把 `rf04` 换成对应的 case 编号）：
 
 ```powershell
-docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list | Select-String '^rf04\.' | ForEach-Object { docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic $_.Line }
+docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list | Select-String '^rf04\.' | ForEach-Object { docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic $_.Line --if-exists }
 ```
 
 ```powershell
