@@ -47,7 +47,7 @@ The watermark is driven by the **data**, not by the clock. If no new events arri
 SET 'table.exec.source.idle-timeout' = '10 s';
 ```
 
-**(3) Hourly windows**: the same query as in 04-03.
+**(2) Hourly windows**
 
 ```sql
 INSERT INTO hourly_volume
@@ -56,7 +56,7 @@ FROM TABLE(TUMBLE(TABLE txn, DESCRIPTOR(event_time), INTERVAL '1' HOUR))
 GROUP BY channel, window_start, window_end;
 ```
 
-**(4) Catching late events**
+**(3) Catching late events**
 
 ```sql
 INSERT INTO late_txn
@@ -67,7 +67,7 @@ WHERE CURRENT_WATERMARK(event_time) >= FLOOR(event_time TO HOUR) + INTERVAL '1' 
 
 - `CURRENT_WATERMARK(event_time)` is the watermark at the moment the event is processed.
 - `FLOOR(event_time TO HOUR) + INTERVAL '1' HOUR` is the end of the event's hourly window.
-- If the watermark has already reached it, the window was emitted before this event arrived, so query (3) drops it. Query (4) writes it to `ag10_late_txn` instead, so it is not lost silently.
+- If the watermark has already reached it, the window was emitted before this event arrived, so query (2) drops it. Query (3) writes it to `ag10_late_txn` instead, so it is not lost silently.
 
 ## Run (PowerShell, from the examples folder)
 
@@ -155,7 +155,7 @@ docker exec kcat kcat -b broker:9092 -t ag10.txn -p 0 -P -l "/examples/04. Aggre
 W07  ATM  500.00  event_time=10:45  watermark_at_arrival=11:15
 ```
 
-The 10:00–11:00 ATM result stays at 400.00: a window result is final. Without query (4), W07 would be gone without a trace.
+The 10:00–11:00 ATM result stays at 400.00: a window result is final. Without query (3), W07 would be gone without a trace.
 
 **7. Stop the job**: Flink UI → `ag10-watermark-late-data` → Cancel Job
 
@@ -179,7 +179,7 @@ The same can be set per table, with the Kafka table option `'scan.watermark.idle
 | Shorter (e.g. 5 seconds) | Results are emitted sooner, but more events count as late and are dropped |
 | Longer (e.g. 1 hour) | Fewer late events, but every window result waits that much longer, and more windows are kept in state |
 
-First measure how far out of order the real data is: compare each event's `event_time` with the time it arrived in Kafka (the `timestamp` metadata column). The delay should cover almost all of them; catch the rest as in query (4).
+First measure how far out of order the real data is: compare each event's `event_time` with the time it arrived in Kafka (the `timestamp` metadata column). The delay should cover almost all of them; catch the rest as in query (3).
 
 If late events must change the result, a window is the wrong tool: a plain `GROUP BY channel, FLOOR(event_time TO HOUR)` ([04-01](../01-count-by-key/README.md) style) updates the result for every event, however late, but keeps state for every hour forever, so it needs a [state TTL](../09-state-ttl/README.md).
 

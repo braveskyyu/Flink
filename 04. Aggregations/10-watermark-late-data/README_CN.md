@@ -47,7 +47,7 @@ watermark 是由**数据**推动的，不是由时钟推动的。没有新事件
 SET 'table.exec.source.idle-timeout' = '10 s';
 ```
 
-**(3) 每小时窗口**：和 04-03 的查询一样。
+**(2) 每小时窗口**
 
 ```sql
 INSERT INTO hourly_volume
@@ -56,7 +56,7 @@ FROM TABLE(TUMBLE(TABLE txn, DESCRIPTOR(event_time), INTERVAL '1' HOUR))
 GROUP BY channel, window_start, window_end;
 ```
 
-**(4) 捕获迟到事件**
+**(3) 捕获迟到事件**
 
 ```sql
 INSERT INTO late_txn
@@ -67,7 +67,7 @@ WHERE CURRENT_WATERMARK(event_time) >= FLOOR(event_time TO HOUR) + INTERVAL '1' 
 
 - `CURRENT_WATERMARK(event_time)` 是处理这个事件时的 watermark。
 - `FLOOR(event_time TO HOUR) + INTERVAL '1' HOUR` 是这个事件所属的小时窗口的结束时间。
-- 如果 watermark 已经到了这个时间，说明这个窗口在事件到达之前就输出了，查询 (3) 会丢掉它。查询 (4) 把它写到 `ag10_late_txn`，这样它就不会悄悄消失。
+- 如果 watermark 已经到了这个时间，说明这个窗口在事件到达之前就输出了，查询 (2) 会丢掉它。查询 (3) 把它写到 `ag10_late_txn`，这样它就不会悄悄消失。
 
 ## 运行步骤（PowerShell，在 examples 目录执行）
 
@@ -155,7 +155,7 @@ docker exec kcat kcat -b broker:9092 -t ag10.txn -p 0 -P -l "/examples/04. Aggre
 W07  ATM  500.00  event_time=10:45  watermark_at_arrival=11:15
 ```
 
-10:00–11:00 的 ATM 结果还是 400.00：窗口结果输出后就不会再变。如果没有查询 (4)，W07 就无声无息地消失了。
+10:00–11:00 的 ATM 结果还是 400.00：窗口结果输出后就不会再变。如果没有查询 (3)，W07 就无声无息地消失了。
 
 **7. 停止作业**：Flink UI → `ag10-watermark-late-data` → Cancel Job
 
@@ -179,7 +179,7 @@ Kafka 的每个分区有自己的 watermark，source 往下游传的是其中**�
 | 短（比如 5 秒） | 结果输出得早，但更多事件会被当作迟到数据丢掉 |
 | 长（比如 1 小时） | 迟到的事件少，但每个窗口结果都要多等这么久，状态里同时保存的窗口也更多 |
 
-先测量实际数据的乱序程度：比较每个事件的 `event_time` 和它到达 Kafka 的时间（`timestamp` 元数据列）。延迟要覆盖绝大部分事件，剩下的用查询 (4) 的办法捕获。
+先测量实际数据的乱序程度：比较每个事件的 `event_time` 和它到达 Kafka 的时间（`timestamp` 元数据列）。延迟要覆盖绝大部分事件，剩下的用查询 (3) 的办法捕获。
 
 如果迟到的事件必须改变结果，就不应该用窗口：用普通的 `GROUP BY channel, FLOOR(event_time TO HOUR)`（[04-01](../01-count-by-key/README_CN.md) 的写法），不管事件来得多晚都会更新结果；但它会永久保存每个小时的状态，所以需要设置[状态 TTL](../09-state-ttl/README_CN.md)。
 

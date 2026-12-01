@@ -12,7 +12,7 @@ SET 'pipeline.name' = 'ag10-watermark-late-data';
 --     After 10 s without messages, a partition is marked idle and no longer counts.
 SET 'table.exec.source.idle-timeout' = '10 s';
 
--- (2) The watermark: "events up to this time have all arrived". Here it is the largest event_time seen so far
+-- The watermark: "events up to this time have all arrived". Here it is the largest event_time seen so far
 --     minus 5 minutes, so an event may arrive up to 5 minutes out of order and still be counted.
 CREATE TABLE txn (
   txn_id      STRING,
@@ -53,14 +53,14 @@ CREATE TABLE late_txn (
 EXECUTE STATEMENT SET
 BEGIN
 
--- (3) Hourly windows: a window is emitted once, when the watermark passes its end.
+-- (2) Hourly windows: a window is emitted once, when the watermark passes its end.
 --     An event whose window has already been emitted is dropped by the window, without any error.
 INSERT INTO hourly_volume
 SELECT channel, window_start, window_end, COUNT(*) AS txn_count, SUM(amount) AS total_amount
 FROM TABLE(TUMBLE(TABLE txn, DESCRIPTOR(event_time), INTERVAL '1' HOUR))
 GROUP BY channel, window_start, window_end;
 
--- (4) Keep the dropped events instead of losing them silently: CURRENT_WATERMARK(event_time) is the watermark
+-- (3) Keep the dropped events instead of losing them silently: CURRENT_WATERMARK(event_time) is the watermark
 --     at the moment the event is processed. If it has already reached the end of the event's hour, that window
 --     has been emitted, and the window above drops the event.
 INSERT INTO late_txn
