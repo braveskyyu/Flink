@@ -42,7 +42,9 @@ WHERE rn <= 3;
 
 sink 的主键是名次（`merchant_rank`）：第 1 名的文档里永远是当前的第一名。总额变化时，Flink 重新计算排名，并更新名次有变化的文档。
 
-## 运行（PowerShell，在 examples 目录执行）
+## 运行步骤（PowerShell，在 examples 目录执行）
+
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
 **1. 发第一批数据**
 

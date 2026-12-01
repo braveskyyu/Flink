@@ -125,7 +125,7 @@ docker exec broker /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server lo
 
 ## 开始之前
 
-环境需要已经启动，见首页的[安装](../README_CN.md#安装)。所有命令都在 **examples 文件夹**（包含 `docker-compose.yml` 的目录）执行。
+环境需要已经启动，见首页的[安装](../README_CN.md#安装)。所有命令都在 **Windows PowerShell**（不是 cmd）里执行，位置是 **examples 文件夹**（包含 `docker-compose.yml` 的目录）。
 
 **Checkpoint 存在哪里**：`docker-compose.yml` 里，JobManager 和 TaskManager 共用一个挂载在 `/tmp` 的 Docker volume，`state.checkpoints.dir` 是 `file:///tmp/flink-checkpoints`。两个进程必须能看到同一个目录；生产环境里一般是 HDFS、S3 或其他共享文件系统。
 

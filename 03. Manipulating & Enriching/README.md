@@ -26,7 +26,7 @@ Cases 4, 5 and 2 do not wait for time to pass; 3 and 1 use watermarks; 6 adds a 
 
 ## Before you start
 
-The environment must be running; see [Installation](../README.md#installation) on the examples home page. All commands are run from the **examples folder** (the one that contains `docker-compose.yml`).
+The environment must be running; see [Installation](../README.md#installation) on the examples home page. All commands are run in **Windows PowerShell** (not cmd), from the **examples folder** (the one that contains `docker-compose.yml`).
 
 ## Output
 

@@ -54,7 +54,9 @@ WATERMARK FOR ts_epoch AS ts_epoch - INTERVAL '5' SECOND
 - `TIMESTAMP` 是不带时区的本地时间：只有“09:30:15”，不说明是哪里的 09:30:15。
 - `CAST(ts_epoch AS TIMESTAMP(3))` 把这个时刻转换成新加坡本地时间，`same_moment` 用它来检查两个来源是否一致。
 
-## 运行（PowerShell，在 examples 目录执行）
+## 运行步骤（PowerShell，在 examples 目录执行）
+
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
 **1. 发测试数据**
 

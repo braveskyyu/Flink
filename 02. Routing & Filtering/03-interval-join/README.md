@@ -54,7 +54,9 @@ JOIN disb_confirm c
 
 After the join both time columns are still event-time attributes, and a sink accepts only one, so the job converts `confirm_time` with `CAST(c.confirm_time AS TIMESTAMP(3))`.
 
-## Run (PowerShell)
+## Run (PowerShell, from the examples folder)
+
+> Run these commands in **Windows PowerShell**, not in cmd (Command Prompt): several of them use PowerShell syntax and fail in cmd.
 
 **1. Create the input topics with 1 partition** (see the [top-level README](../README.md) for why)
 

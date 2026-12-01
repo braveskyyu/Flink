@@ -100,7 +100,7 @@ References (official documentation):
 - Optional: **MongoDB Compass**, to browse the results
 - About 3 GB of free disk space for the images
 
-All commands are run from **this folder** (the one that contains `docker-compose.yml`). They are written for **Windows PowerShell**; see [Running on macOS / Linux](#running-on-macos--linux) for the one difference.
+All commands are run from **this folder** (the one that contains `docker-compose.yml`). They are written for **Windows PowerShell**: open PowerShell (not cmd, the Command Prompt; several commands use PowerShell syntax and fail in cmd), then `cd` to this folder. See [Running on macOS / Linux](#running-on-macos--linux) for the one difference.
 
 ### Reading the READMEs (optional)
 

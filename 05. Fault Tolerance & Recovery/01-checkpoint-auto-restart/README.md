@@ -42,6 +42,8 @@ GROUP BY acct_no;
 
 ## Run (PowerShell, from the examples folder)
 
+> Run these commands in **Windows PowerShell**, not in cmd (Command Prompt): several of them use PowerShell syntax and fail in cmd.
+
 > ⚠️ Step 5 stops the TaskManager, which stops **every** running job. Cancel other jobs first.
 
 **1. Send batch 1 and submit the job**

@@ -46,7 +46,9 @@ MAP['system', 'CARDS', 'channel', attrs['channel']]   AS source_info
 
 map 适合 key 会变化的属性。如果 key 是固定、已知的，用 `ROW<...>` 类型更好，因为每个字段可以有自己的类型。
 
-## 运行（PowerShell，在 examples 目录执行）
+## 运行步骤（PowerShell，在 examples 目录执行）
+
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
 **1. 发测试数据**
 

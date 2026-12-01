@@ -125,7 +125,7 @@ When a job is restored, `scan.startup.mode` is ignored. This is why case 3 shows
 
 ## Before you start
 
-The environment must be running; see [Installation](../README.md#installation) on the examples home page. All commands are run from the **examples folder** (the one that contains `docker-compose.yml`).
+The environment must be running; see [Installation](../README.md#installation) on the examples home page. All commands are run in **Windows PowerShell** (not cmd), from the **examples folder** (the one that contains `docker-compose.yml`).
 
 **Checkpoint storage**: in `docker-compose.yml`, the JobManager and the TaskManager share a Docker volume mounted at `/tmp`, and `state.checkpoints.dir` is `file:///tmp/flink-checkpoints`. Both processes must see the same directory; in production this is HDFS, S3 or another shared file system.
 

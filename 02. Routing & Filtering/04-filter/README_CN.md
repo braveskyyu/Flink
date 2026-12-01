@@ -39,7 +39,9 @@ WHERE ccy = 'SGD'
 - `remark NOT LIKE '%TEST%'`：当 remark 是 NULL 时，结果既不是 true 也不是 false，而是“未知”。WHERE 只保留 true 的行，所以 **remark 为 NULL 的交易会被悄悄过滤掉**。
 - `COALESCE(remark, '')`：把 NULL 当成空字符串，空字符串不包含 TEST，结果是 true，交易就会被保留。
 
-## 运行（PowerShell）
+## 运行步骤（PowerShell，在 examples 目录执行）
+
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
 **1. 发测试数据**
 

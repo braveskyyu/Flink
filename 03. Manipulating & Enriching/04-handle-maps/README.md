@@ -48,6 +48,8 @@ A map suits attributes whose keys vary. When the keys are fixed and known, a `RO
 
 ## Run (PowerShell, from the examples folder)
 
+> Run these commands in **Windows PowerShell**, not in cmd (Command Prompt): several of them use PowerShell syntax and fail in cmd.
+
 **1. Send the sample data**
 
 ```powershell

@@ -48,7 +48,9 @@ FROM txn_loan;
 - 加上 `source_system` 和 `event_time`，才能唯一标识一笔交易。
 - 多字段主键在 MongoDB 里变成嵌套的 `_id`。
 
-## 运行（PowerShell）
+## 运行步骤（PowerShell，在 examples 目录执行）
+
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
 **1. 发测试数据**（存款 2 笔、定存 2 笔、贷款 1 笔）
 

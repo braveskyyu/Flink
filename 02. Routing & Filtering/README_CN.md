@@ -39,7 +39,7 @@
 | `mongo` | MongoDB 8.0（`mongo:27017`，映射到本机 `localhost:27017`） |
 | `kafka-ui`（可选） | Kafka 网页界面，<http://localhost:8080> |
 
-安装和启动这个环境，见示例首页的[安装](../README_CN.md#安装)一节。下面所有命令都在 **examples 目录**（包含 `docker-compose.yml` 的那个目录）执行。
+安装和启动这个环境，见示例首页的[安装](../README_CN.md#安装)一节。下面所有命令都在 **Windows PowerShell**（不是 cmd）里执行，位置是 **examples 目录**（包含 `docker-compose.yml` 的那个目录）。
 
 Kafka 和 MongoDB 的 SQL connector 已打包进 Flink 镜像，作业不需要额外加载 jar。
 

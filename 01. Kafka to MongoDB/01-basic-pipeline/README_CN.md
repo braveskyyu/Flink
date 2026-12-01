@@ -18,7 +18,7 @@ kcat（模拟上游系统）──► Kafka: loan-account ──► Flink SQL �
 | [data/loan-account.txt](data/loan-account.txt) | 5 条测试消息：3 条正常、1 条 `TEST`（会被过滤）、1 条不是 JSON（会被跳过） |
 | [data/loan-account-update.txt](data/loan-account-update.txt) | LN0001 的一条更新消息，用来演示 upsert |
 
-环境需要已经启动，见[安装](../../README_CN.md#安装)。所有命令都是 PowerShell，在 examples 目录执行。
+环境需要已经启动，见[安装](../../README_CN.md#安装)。
 
 ## job.sql 只做了 3 件事
 
@@ -29,7 +29,9 @@ kcat（模拟上游系统）──► Kafka: loan-account ──► Flink SQL �
 
 Flink SQL 的核心思路：**把 Kafka topic 和 MongoDB 集合都当成“表”，作业就是一条 `INSERT INTO 目标表 SELECT … FROM 源表`。**
 
-## 运行步骤
+## 运行步骤（PowerShell，在 examples 目录执行）
+
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
 **1. 往 Kafka 发测试消息**
 

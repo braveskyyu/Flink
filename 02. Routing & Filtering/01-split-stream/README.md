@@ -35,7 +35,9 @@ END;
 - **Catch-all branch**: the last INSERT uses `NOT IN` plus `IS NULL`, so every transaction ends up somewhere. Without it, transactions whose `channel` is BRANCH, GIRO or NULL would be **silently dropped**.
 - All three sinks use `txn_id` as the primary key, which becomes `_id` in MongoDB.
 
-## Run (PowerShell)
+## Run (PowerShell, from the examples folder)
+
+> Run these commands in **Windows PowerShell**, not in cmd (Command Prompt): several of them use PowerShell syntax and fail in cmd.
 
 **1. Send the sample data** (6 transactions over the ATM, ONLINE, BRANCH and GIRO channels)
 

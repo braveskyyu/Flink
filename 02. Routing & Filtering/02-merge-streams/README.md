@@ -48,7 +48,9 @@ FROM txn_loan;
 - Adding `source_system` and `event_time` identifies one transaction uniquely.
 - A multi-field key becomes a nested `_id` in MongoDB.
 
-## Run (PowerShell)
+## Run (PowerShell, from the examples folder)
+
+> Run these commands in **Windows PowerShell**, not in cmd (Command Prompt): several of them use PowerShell syntax and fail in cmd.
 
 **1. Send the sample data** (2 deposit, 2 time-deposit and 1 loan transaction)
 

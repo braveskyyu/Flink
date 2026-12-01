@@ -22,7 +22,7 @@ sample data ─(kcat)─► Kafka topic ─► Flink SQL job ─► MongoDB (dat
 
 ## Before you start
 
-The environment must be running; see [Installation](../README.md#installation) on the examples home page. All commands are run from the **examples folder** (the one that contains `docker-compose.yml`).
+The environment must be running; see [Installation](../README.md#installation) on the examples home page. All commands are run in **Windows PowerShell** (not cmd), from the **examples folder** (the one that contains `docker-compose.yml`).
 
 ## Output: MongoDB database `bank`
 

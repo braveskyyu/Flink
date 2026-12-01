@@ -45,7 +45,9 @@ mask_account(mobile, 3)  AS mobile_masked
 - `CREATE TEMPORARY FUNCTION 函数名 AS '类名'`：在当前会话里注册这个函数。
 - 注册之后，用法和内置函数一样。
 
-## 运行（PowerShell，在 examples 目录执行）
+## 运行步骤（PowerShell，在 examples 目录执行）
+
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
 **1. 编译 UDF jar**（只需一次；第一次会下载 `eclipse-temurin:11-jdk` 镜像）
 

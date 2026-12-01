@@ -56,7 +56,9 @@ MATCH_RECOGNIZE (
 
 **`PATTERN (S L)` means "immediately followed by"**: if any other transaction sits between S and L, it is not a match.
 
-## Run (PowerShell)
+## Run (PowerShell, from the examples folder)
+
+> Run these commands in **Windows PowerShell**, not in cmd (Command Prompt): several of them use PowerShell syntax and fail in cmd.
 
 **1. Create the input topic with 1 partition** (pattern matching waits for the watermark; see the [top-level README](../README.md))
 

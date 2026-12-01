@@ -28,7 +28,7 @@ Kafka: loan-account-v2（key = 账号）─► Flink SQL 作业 ─┤
 | [data/02-late-and-duplicate.txt](data/02-late-and-duplicate.txt) | 第二批：重复的 LN0001 v2、迟到的 LN0001 v1、迟到的 LN0003 v1 |
 | [data/03-no-order.txt](data/03-no-order.txt) | 自己测试用的额外一批：LN0002 的 version 3、1、2，按这个（错误的）顺序发送 |
 
-环境需要已经启动，见[安装](../../README_CN.md#安装)。所有命令都是 PowerShell，在 examples 目录执行。
+环境需要已经启动，见[安装](../../README_CN.md#安装)。
 
 ## 和 01-01 相比，SQL 多了什么
 
@@ -66,7 +66,9 @@ Flink 会在**状态（state）**里记住每个账号当前最大的 version：
 
 **`EXECUTE STATEMENT SET BEGIN ... END;`**：把两条 INSERT 合成一个作业，共用同一个 Kafka source。
 
-## 运行步骤
+## 运行步骤（PowerShell，在 examples 目录执行）
+
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
 **1. 发第一批消息（带 key）**
 

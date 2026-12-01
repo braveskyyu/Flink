@@ -64,7 +64,9 @@ Flink 在状态里记住每个 txn_id 当前保留的是哪一条，之后再来
 
 两种写法长得几乎一样，Flink 根据 ORDER BY 的是不是时间属性，用不同的方式执行。
 
-## 运行（PowerShell）
+## 运行步骤（PowerShell，在 examples 目录执行）
+
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
 **1. 先建 1 个分区的输入 topic**（原因见[顶层 README](../README_CN.md)）
 

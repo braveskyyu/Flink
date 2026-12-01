@@ -39,7 +39,7 @@ The cases run on a local Docker environment with these containers on one Docker 
 | `mongo` | MongoDB 8.0 (`mongo:27017`, exposed to the host on `localhost:27017`) |
 | `kafka-ui` (optional) | Kafka web UI at <http://localhost:8080> |
 
-To install and start this environment, see [Installation](../README.md#installation) on the examples home page. All commands below are run from the **examples folder** (the one that contains `docker-compose.yml`).
+To install and start this environment, see [Installation](../README.md#installation) on the examples home page. All commands below are run in **Windows PowerShell** (not cmd), from the **examples folder** (the one that contains `docker-compose.yml`).
 
 The Kafka and MongoDB SQL connectors are built into the Flink image, so the jobs need no extra jars.
 

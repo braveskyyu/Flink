@@ -40,6 +40,8 @@ GROUP BY channel, window_start, window_end;
 
 ## Run (PowerShell, from the examples folder)
 
+> Run these commands in **Windows PowerShell**, not in cmd (Command Prompt): several of them use PowerShell syntax and fail in cmd.
+
 **1. Create the input topic with 1 partition**
 
 ```powershell

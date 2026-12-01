@@ -41,7 +41,9 @@ GROUP BY card_no, window_start, window_end;
 - 步长等于窗口长度时，窗口不再重叠，HOP 就变成了 TUMBLE。
 - 某张卡在某个窗口里没有事件，就不会为它输出这一行。
 
-## 运行（PowerShell，在 examples 目录执行）
+## 运行步骤（PowerShell，在 examples 目录执行）
+
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
 **1. 先建 1 个分区的输入 topic**
 

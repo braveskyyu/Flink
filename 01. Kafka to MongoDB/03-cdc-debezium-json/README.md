@@ -26,7 +26,7 @@ There is no Debezium in the local environment: the data files contain change eve
 
 Each line is `key|value`: the key is the row's primary key (`{"acct_no":"LN0001"}`), as Debezium writes it, so all changes of one row go to the same partition and stay in order.
 
-The environment must be running; see [Installation](../../README.md#installation). All commands are PowerShell, run from the examples folder.
+The environment must be running; see [Installation](../../README.md#installation).
 
 ## What a Debezium change event looks like
 
@@ -101,7 +101,9 @@ GROUP BY loan_type;
 
 When LN0001's balance changes from 420,000 to 415,000, Flink first subtracts 420,000 from the HOUSING total and then adds 415,000. When LN0002 is deleted, it is taken out of the count and the sum. When the last row of a group is deleted, the group's document is deleted as well.
 
-## Run
+## Run (PowerShell, from the examples folder)
+
+> Run these commands in **Windows PowerShell**, not in cmd (Command Prompt): several of them use PowerShell syntax and fail in cmd.
 
 **1. Send batch 1 (the snapshot)**
 

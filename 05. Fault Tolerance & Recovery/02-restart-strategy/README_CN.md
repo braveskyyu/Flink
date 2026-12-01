@@ -53,6 +53,8 @@ INSERT INTO bad_txn        SELECT ... FROM txn_parsed WHERE amount_num IS NULL;
 
 ## 运行步骤（PowerShell，在 examples 目录执行）
 
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
+
 **1. 创建只有 1 个分区的 topic**（这样消息按文件顺序读取，每次结果都一样）
 
 ```powershell

@@ -22,7 +22,7 @@
 
 ## 开始之前
 
-环境需要已经启动，见首页的[安装](../README_CN.md#安装)。所有命令都在 **examples 文件夹**（包含 `docker-compose.yml` 的目录）执行。
+环境需要已经启动，见首页的[安装](../README_CN.md#安装)。所有命令都在 **Windows PowerShell**（不是 cmd）里执行，位置是 **examples 文件夹**（包含 `docker-compose.yml` 的目录）。
 
 ## 输出：MongoDB 数据库 `bank`
 

@@ -33,6 +33,8 @@ GROUP BY acct_no;
 
 ## Run (PowerShell, from the examples folder)
 
+> Run these commands in **Windows PowerShell**, not in cmd (Command Prompt): several of them use PowerShell syntax and fail in cmd.
+
 **1. Send batch 1** (6 transactions over 3 accounts)
 
 ```powershell

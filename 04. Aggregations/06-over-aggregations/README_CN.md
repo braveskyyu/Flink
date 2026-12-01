@@ -43,7 +43,9 @@ WINDOW w AS (
 - **`RANGE BETWEEN INTERVAL '1' HOUR PRECEDING AND CURRENT ROW`**：按时间定义范围，即从当前行之前 1 小时到当前行。换成 `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` 则表示“当前行和它前面的 2 行”。
 - 标记 `txn_count_1h >= 4` 在外层查询里，基于内层查询的列计算。
 
-## 运行（PowerShell，在 examples 目录执行）
+## 运行步骤（PowerShell，在 examples 目录执行）
+
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
 **1. 先建 1 个分区的输入 topic**
 

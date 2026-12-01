@@ -31,7 +31,9 @@ GROUP BY acct_no;
 - sink 定义了 `PRIMARY KEY (acct_no)`，所以每次更新都会覆盖这个账户的文档。
 - `COUNT(*)` 数的是行数；`COUNT(某列)` 只数这一列不为 NULL 的行。
 
-## 运行（PowerShell，在 examples 目录执行）
+## 运行步骤（PowerShell，在 examples 目录执行）
+
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
 **1. 发第一批数据**（3 个账户共 6 笔交易）
 

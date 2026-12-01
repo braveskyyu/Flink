@@ -60,6 +60,8 @@ TTL 是怎么算的：
 
 ## 运行步骤（PowerShell，在 examples 目录执行）
 
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
+
 **1. 发第一批**
 
 ```powershell

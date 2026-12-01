@@ -35,7 +35,9 @@ END;
 - **兜底分支**：最后一条用 `NOT IN` 加上 `IS NULL`，保证每条交易都有去处。不写兜底的话，`channel` 是 BRANCH、GIRO 或者 NULL 的交易会被**悄悄丢掉**。
 - 三个 sink 表的主键都是 `txn_id`，在 MongoDB 里就是 `_id`。
 
-## 运行（PowerShell）
+## 运行步骤（PowerShell，在 examples 目录执行）
+
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
 **1. 发测试数据**（6 笔交易，渠道有 ATM、ONLINE、BRANCH、GIRO）
 

@@ -100,7 +100,7 @@ env.execute("fraud-detection");
 - 可选：**MongoDB Compass**，用来查看结果
 - 大约 3 GB 磁盘空间，用于存放镜像
 
-所有命令都在**本文件夹**（包含 `docker-compose.yml` 的目录）执行。命令按 **Windows PowerShell** 编写，唯一的区别见[在 macOS / Linux 上运行](#在-macos--linux-上运行)。
+所有命令都在**本文件夹**（包含 `docker-compose.yml` 的目录）执行。命令按 **Windows PowerShell** 编写：请打开 PowerShell（不要用 cmd 命令提示符，有些命令用了 PowerShell 的语法，在 cmd 里会出错），再 `cd` 到本文件夹。macOS / Linux 唯一的区别见[在 macOS / Linux 上运行](#在-macos--linux-上运行)。
 
 ### 阅读 README（可选）
 

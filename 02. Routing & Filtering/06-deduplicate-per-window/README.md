@@ -51,7 +51,9 @@ Read it in two layers:
 | When results are emitted | **Immediately** when the first row arrives | **After the window closes** (the watermark passes window_end) |
 | State | Kept forever (needs a TTL) | **Cleaned up automatically** when the window closes |
 
-## Run (PowerShell)
+## Run (PowerShell, from the examples folder)
+
+> Run these commands in **Windows PowerShell**, not in cmd (Command Prompt): several of them use PowerShell syntax and fail in cmd.
 
 **1. Create the input topic with 1 partition** (windows depend on the watermark; see the [top-level README](../README.md))
 

@@ -26,7 +26,7 @@
 
 每行格式是 `key|value`：key 是这行数据的主键（`{"acct_no":"LN0001"}`），和 Debezium 的做法一样，所以同一行的所有变更都进同一个分区，保持顺序。
 
-环境需要已经启动，见[安装](../../README_CN.md#安装)。所有命令都是 PowerShell，在 examples 目录执行。
+环境需要已经启动，见[安装](../../README_CN.md#安装)。
 
 ## Debezium 变更事件长什么样
 
@@ -101,7 +101,9 @@ GROUP BY loan_type;
 
 LN0001 的余额从 420,000 变成 415,000 时，Flink 先从 HOUSING 的总额里减掉 420,000，再加上 415,000。LN0002 被删除时，它会从笔数和总额里扣掉。一个分组的最后一行被删除时，这个分组的文档也会被删除。
 
-## 运行步骤
+## 运行步骤（PowerShell，在 examples 目录执行）
+
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
 **1. 发第一批（快照）**
 

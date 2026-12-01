@@ -39,7 +39,9 @@ The one thing to watch is **NULL**:
 - `remark NOT LIKE '%TEST%'`: when remark is NULL, the result is neither true nor false but "unknown". WHERE only keeps rows that are true, so **transactions with a NULL remark are silently filtered out**.
 - `COALESCE(remark, '')` treats NULL as an empty string, which does not contain TEST, so the condition is true and the transaction is kept.
 
-## Run (PowerShell)
+## Run (PowerShell, from the examples folder)
+
+> Run these commands in **Windows PowerShell**, not in cmd (Command Prompt): several of them use PowerShell syntax and fail in cmd.
 
 **1. Send the sample data**
 

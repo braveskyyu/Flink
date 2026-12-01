@@ -40,7 +40,9 @@ ORDER BY event_time;
 - 在流查询里，`ORDER BY` 必须以**时间属性升序**开头。比如按金额排序是不允许的。
 - `'scan.watermark.emit.strategy' = 'on-event'`：每来一条事件就更新一次 watermark。默认是定期更新（每 200 毫秒），测试数据只有几条、一次就读完时，结果可能取决于读取的快慢。
 
-## 运行（PowerShell，在 examples 目录执行）
+## 运行步骤（PowerShell，在 examples 目录执行）
+
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
 **1. 先建 1 个分区的输入 topic**
 

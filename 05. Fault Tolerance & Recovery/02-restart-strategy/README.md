@@ -53,6 +53,8 @@ INSERT INTO bad_txn        SELECT ... FROM txn_parsed WHERE amount_num IS NULL;
 
 ## Run (PowerShell, from the examples folder)
 
+> Run these commands in **Windows PowerShell**, not in cmd (Command Prompt): several of them use PowerShell syntax and fail in cmd.
+
 **1. Create the topic with 1 partition** (so the messages are read in file order and the result is always the same)
 
 ```powershell

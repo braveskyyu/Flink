@@ -39,7 +39,9 @@ CROSS JOIN UNNEST(l.tranches) AS t (tranche_no, amount, status);
 - 数组是**空的**贷款，用 `CROSS JOIN` 时**一行都不会产生**。
 - sink 的主键是 `(loan_no, tranche_no)`，因为分期号只在同一笔贷款里唯一。
 
-## 运行（PowerShell，在 examples 目录执行）
+## 运行步骤（PowerShell，在 examples 目录执行）
+
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
 **1. 发测试数据**（LN0001 有 3 个分期，LN0002 有 1 个，LN0003 没有）
 

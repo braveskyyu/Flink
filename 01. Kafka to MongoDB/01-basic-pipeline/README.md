@@ -18,7 +18,7 @@ kcat (simulated upstream system) ──► Kafka: loan-account ──► Flink S
 | [data/loan-account.txt](data/loan-account.txt) | 5 test messages: 3 valid, 1 with status `TEST` (filtered out), 1 that is not JSON (skipped) |
 | [data/loan-account-update.txt](data/loan-account-update.txt) | One update for LN0001, used to show the upsert |
 
-The environment must be running; see [Installation](../../README.md#installation). All commands are PowerShell, run from the examples folder.
+The environment must be running; see [Installation](../../README.md#installation).
 
 ## job.sql does only 3 things
 
@@ -29,7 +29,9 @@ The environment must be running; see [Installation](../../README.md#installation
 
 The core idea of Flink SQL: **treat both the Kafka topic and the MongoDB collection as "tables"; the job is one `INSERT INTO target SELECT … FROM source`.**
 
-## Run
+## Run (PowerShell, from the examples folder)
+
+> Run these commands in **Windows PowerShell**, not in cmd (Command Prompt): several of them use PowerShell syntax and fail in cmd.
 
 **1. Send the test messages to Kafka**
 

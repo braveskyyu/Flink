@@ -43,6 +43,8 @@ It combines [04-03](../03-tumbling-windows/README.md) (spend per merchant per ho
 
 ## Run (PowerShell, from the examples folder)
 
+> Run these commands in **Windows PowerShell**, not in cmd (Command Prompt): several of them use PowerShell syntax and fail in cmd.
+
 **1. Create the input topic with 1 partition**
 
 ```powershell

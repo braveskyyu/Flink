@@ -28,7 +28,7 @@ One job writes two collections side by side: `loan_account_naive` without dedupl
 | [data/02-late-and-duplicate.txt](data/02-late-and-duplicate.txt) | Batch 2: a duplicate LN0001 v2, a late LN0001 v1, a late LN0003 v1 |
 | [data/03-no-order.txt](data/03-no-order.txt) | Extra batch for your own test: LN0002 versions 3, 1, 2, sent in that (wrong) order |
 
-The environment must be running; see [Installation](../../README.md#installation). All commands are PowerShell, run from the examples folder.
+The environment must be running; see [Installation](../../README.md#installation).
 
 ## What the SQL adds compared with 01-01
 
@@ -66,7 +66,9 @@ This state is saved with each checkpoint and survives a job restart.
 
 **`EXECUTE STATEMENT SET BEGIN ... END;`** combines the two INSERTs into one job that shares one Kafka source.
 
-## Run
+## Run (PowerShell, from the examples folder)
+
+> Run these commands in **Windows PowerShell**, not in cmd (Command Prompt): several of them use PowerShell syntax and fail in cmd.
 
 **1. Send batch 1 (with keys)**
 

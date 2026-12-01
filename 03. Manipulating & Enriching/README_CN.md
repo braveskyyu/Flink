@@ -26,7 +26,7 @@
 
 ## 开始之前
 
-环境需要已经启动，见示例首页的[安装](../README_CN.md#安装)一节。所有命令都在 **examples 目录**（包含 `docker-compose.yml` 的那个目录）执行。
+环境需要已经启动，见示例首页的[安装](../README_CN.md#安装)一节。所有命令都在 **Windows PowerShell**（不是 cmd）里执行，位置是 **examples 目录**（包含 `docker-compose.yml` 的那个目录）。
 
 ## 输出
 

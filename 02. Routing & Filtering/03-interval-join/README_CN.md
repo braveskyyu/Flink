@@ -54,7 +54,9 @@ JOIN disb_confirm c
 
 join 之后，两边的时间列都还是事件时间属性，而一个 sink 只能接收一个，所以作业里用 `CAST(c.confirm_time AS TIMESTAMP(3))` 把 `confirm_time` 转成了普通时间类型。
 
-## 运行（PowerShell）
+## 运行步骤（PowerShell，在 examples 目录执行）
+
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
 **1. 先建 1 个分区的输入 topic**（原因见[顶层 README](../README_CN.md)）
 

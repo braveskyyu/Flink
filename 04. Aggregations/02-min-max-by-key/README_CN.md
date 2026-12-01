@@ -28,7 +28,9 @@ GROUP BY acct_no;
 
 `MIN` 和 `MAX` 和 [04-01](../01-count-by-key/README_CN.md) 里的 `COUNT` 一样：每个账户一个持续更新的结果，保存在状态里。同一个 `GROUP BY` 里可以同时算多个聚合值。
 
-## 运行（PowerShell，在 examples 目录执行）
+## 运行步骤（PowerShell，在 examples 目录执行）
+
+> 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
 **1. 发测试数据**
 
