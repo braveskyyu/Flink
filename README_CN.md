@@ -237,8 +237,6 @@ docker compose down -v
 | [03 – Savepoint：停止与恢复](05.%20Fault%20Tolerance%20%26%20Recovery/03-savepoint-stop-resume/README_CN.md) | 主动停止作业，再带着状态恢复 |
 | [04 – 从 checkpoint 恢复](05.%20Fault%20Tolerance%20%26%20Recovery/04-resume-from-checkpoint/README_CN.md) | 没有 HA 时 JobManager 崩溃：手动从保留的 checkpoint 恢复 |
 
-**建议顺序**：01 → 02 → 03 → 04 → 05。每个项目的总览页里有它自己 case 的建议顺序。
-
 ## 目录结构
 
 ```

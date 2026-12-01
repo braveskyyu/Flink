@@ -24,9 +24,6 @@
 | 6 | [06-deduplicate-per-window](06-deduplicate-per-window/README_CN.md) | 每个时间窗口内去重 | 低余额提醒每小时最多一次 | `TUMBLE` + `ROW_NUMBER` |
 | 7 | [07-match-recognize](07-match-recognize/README_CN.md) | 在事件流里找模式 | 盗刷测试：小额试探后紧跟大额 | `MATCH_RECOGNIZE` |
 
-**建议顺序**：4 → 1 → 2 → 5 → 3 → 6 → 7。
-4、1、2 最简单，不涉及时间；从 5 开始会用到“时间属性”和 watermark，难度逐步上升。
-
 ## 运行环境
 
 这些 case 运行在本地 Docker 环境里，下面这些容器在同一个 Docker 网络中：

@@ -237,8 +237,6 @@ docker compose down -v
 | [03 – Savepoint: stop and resume](05.%20Fault%20Tolerance%20%26%20Recovery/03-savepoint-stop-resume/README.md) | Stopping a job on purpose and resuming it with its state |
 | [04 – Resume from a checkpoint](05.%20Fault%20Tolerance%20%26%20Recovery/04-resume-from-checkpoint/README.md) | A JobManager crash without HA: resuming from a retained checkpoint by hand |
 
-**Suggested order**: 01 → 02 → 03 → 04 → 05. Each project's overview suggests an order for its own cases.
-
 ## Project layout
 
 ```

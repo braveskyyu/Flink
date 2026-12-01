@@ -21,9 +21,6 @@ sample data ─(kcat)─► Kafka topic ─► Flink SQL job ─► MongoDB (dat
 | 5 | [05-expand-arrays](05-expand-arrays/README.md) | Expand arrays into rows | One document per loan tranche | `CROSS JOIN UNNEST` |
 | 6 | [06-udf](06-udf/README.md) | User-defined function | Mask account and mobile numbers with a Java UDF | `ADD JAR`, `CREATE TEMPORARY FUNCTION` |
 
-**Suggested order**: 4 → 5 → 2 → 3 → 1 → 6.
-Cases 4, 5 and 2 do not wait for time to pass; 3 and 1 use watermarks; 6 adds a small Java build step.
-
 ## Before you start
 
 The environment must be running; see [Installation](../README.md#installation) on the examples home page. All commands are run in **Windows PowerShell** (not cmd), from the **examples folder** (the one that contains `docker-compose.yml`).

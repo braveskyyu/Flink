@@ -21,8 +21,6 @@ sample data ─(kcat)─► Kafka topic ─► Flink SQL job (with state) ─►
 | 3 | [03-savepoint-stop-resume](03-savepoint-stop-resume/README.md) | You need to stop the job (e.g. for an upgrade) | Stop with a savepoint and resume from it; why Kafka offsets alone are not enough |
 | 4 | [04-resume-from-checkpoint](04-resume-from-checkpoint/README.md) | The JobManager crashes and the job is gone | Retained checkpoints and resuming from one by hand |
 
-**Suggested order**: 1 → 2 → 3 → 4.
-
 ## Key ideas
 
 | Term | What it is |

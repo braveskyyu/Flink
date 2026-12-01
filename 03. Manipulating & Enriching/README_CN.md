@@ -21,9 +21,6 @@
 | 5 | [05-expand-arrays](05-expand-arrays/README_CN.md) | 数组展开成多行 | 每笔贷款分期（tranche）一条文档 | `CROSS JOIN UNNEST` |
 | 6 | [06-udf](06-udf/README_CN.md) | 自定义函数 | 用 Java UDF 遮盖账号和手机号 | `ADD JAR`、`CREATE TEMPORARY FUNCTION` |
 
-**建议顺序**：4 → 5 → 2 → 3 → 1 → 6。
-4、5、2 不需要等时间推进；3 和 1 用到 watermark；6 多一个编译 Java 的步骤。
-
 ## 开始之前
 
 环境需要已经启动，见示例首页的[安装](../README_CN.md#安装)一节。所有命令都在 **Windows PowerShell**（不是 cmd）里执行，位置是 **examples 目录**（包含 `docker-compose.yml` 的那个目录）。

@@ -21,8 +21,6 @@
 | 3 | [03-savepoint-stop-resume](03-savepoint-stop-resume/README_CN.md) | 需要停掉作业（比如升级） | 带 savepoint 停止并从它恢复；为什么只有 Kafka offset 不够 |
 | 4 | [04-resume-from-checkpoint](04-resume-from-checkpoint/README_CN.md) | JobManager 崩溃，作业没了 | 保留的 checkpoint，以及手动从它恢复 |
 
-**建议顺序**：1 → 2 → 3 → 4。
-
 ## 核心概念
 
 | 名词 | 是什么 |

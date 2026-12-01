@@ -18,8 +18,6 @@
 | 2 | [02-key-ordering-and-dedup](02-key-ordering-and-dedup/README_CN.md) | 顺序与去重 | 消息 key 与分区、按 key 保证顺序、用 `ROW_NUMBER() … WHERE rn = 1` 只保留最新版本 |
 | 3 | [03-cdc-debezium-json](03-cdc-debezium-json/README_CN.md) | CDC | 用 `debezium-json` 把 Debezium 的变更事件（新增、修改、删除）应用到 MongoDB；在 changelog 上做聚合 |
 
-**建议顺序**：1 → 2 → 3。
-
 ## 开始之前
 
 环境需要已经启动，见首页的[安装](../README_CN.md#安装)。所有命令都在 **Windows PowerShell**（不是 cmd）里执行，位置是 **examples 文件夹**（包含 `docker-compose.yml` 的目录）。

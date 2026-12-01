@@ -24,9 +24,6 @@
 | 8 | [08-top-n-per-window](08-top-n-per-window/README_CN.md) | 窗口内 Top-N | 每小时消费额前 2 名的商户 | `TUMBLE` + `ROW_NUMBER` |
 | 9 | [09-state-ttl](09-state-ttl/README_CN.md) | 状态 TTL | 一段时间没有交易的账户，让 Flink 忘掉它的状态，以及这样做的代价 | `STATE_TTL` hint / `table.exec.state.ttl` |
 
-**建议顺序**：1 → 2 → 7 → 3 → 4 → 5 → 8 → 6 → 9。
-1、2、7 是不涉及时间、持续更新的结果；3、4、5、8 用到窗口；6 是给每一条事件加上聚合值。
-
 ## 开始之前
 
 环境需要已经启动，见示例首页的[安装](../README_CN.md#安装)一节。所有命令都在 **Windows PowerShell**（不是 cmd）里执行，位置是 **examples 目录**（包含 `docker-compose.yml` 的那个目录）。

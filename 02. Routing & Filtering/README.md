@@ -24,9 +24,6 @@ Versions: Flink 1.20.2, Kafka 4.0.0, MongoDB 8.0, flink-sql-connector-mongodb 2.
 | 6 | [06-deduplicate-per-window](06-deduplicate-per-window/README.md) | Deduplicate within each time window | At most one low-balance alert per account per hour | `TUMBLE` + `ROW_NUMBER` |
 | 7 | [07-match-recognize](07-match-recognize/README.md) | Find a pattern in an event stream | Card testing: a tiny charge followed by a large one | `MATCH_RECOGNIZE` |
 
-**Suggested order**: 4 → 1 → 2 → 5 → 3 → 6 → 7.
-Cases 4, 1 and 2 are the simplest and do not involve time; from case 5 onwards they use time attributes and watermarks, and get gradually harder.
-
 ## Prerequisites
 
 The cases run on a local Docker environment with these containers on one Docker network:

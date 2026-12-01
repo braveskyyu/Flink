@@ -24,9 +24,6 @@ sample data ─(kcat)─► Kafka topic ─► Flink SQL job ─► MongoDB (dat
 | 8 | [08-top-n-per-window](08-top-n-per-window/README.md) | Top-N per window | Top 2 merchants in each hour | `TUMBLE` + `ROW_NUMBER` |
 | 9 | [09-state-ttl](09-state-ttl/README.md) | State TTL | Forget accounts with no transaction for a while, and what that costs | `STATE_TTL` hint / `table.exec.state.ttl` |
 
-**Suggested order**: 1 → 2 → 7 → 3 → 4 → 5 → 8 → 6 → 9.
-1, 2 and 7 are continuously updating results without time; 3, 4, 5 and 8 use windows; 6 adds a value to every event.
-
 ## Before you start
 
 The environment must be running; see [Installation](../README.md#installation) on the examples home page. All commands are run in **Windows PowerShell** (not cmd), from the **examples folder** (the one that contains `docker-compose.yml`).
