@@ -93,7 +93,7 @@ docker exec kcat kcat -b broker:9092 -t ag10.txn -p 0 -P -l "/examples/04. Aggre
 | W02 | ONLINE | 200.00 | 10:20 | |
 | W03 | ATM | 300.00 | 10:50 | |
 | W04 | ATM | 50.00 | 11:02 | watermark → 10:57 |
-| W05 | ONLINE | 150.00 | 10:58 | out of order, but after the watermark (10:57): counted |
+| W05 | ONLINE | 150.00 | 10:58 | arrives after W04 (out of order), but its 10:00–11:00 window is still open: counted |
 
 **3. Submit the job**
 
@@ -131,7 +131,7 @@ W06 (ONLINE, 80.00, 11:20) moves the watermark to 11:15, past the end of the 10:
 --- ag10_late_txn ---
 ```
 
-W05 (10:58) arrived after W04 (11:02) but is counted: it was only 4 minutes out of order.
+W05 (10:58) arrived after W04 (11:02) but is counted: when it arrived, the watermark was only 10:57, so the 10:00–11:00 window was still open (it closes when the watermark reaches 11:00). The watermark does not filter events; it only decides when a window closes.
 
 **6. Send batch 3**, then run the query from step 4 again
 
