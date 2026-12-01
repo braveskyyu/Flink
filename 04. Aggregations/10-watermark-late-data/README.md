@@ -182,10 +182,3 @@ The same can be set per table, with the Kafka table option `'scan.watermark.idle
 First measure how far out of order the real data is: compare each event's `event_time` with the time it arrived in Kafka (the `timestamp` metadata column). The delay should cover almost all of them; catch the rest as in query (3).
 
 If late events must change the result, a window is the wrong tool: a plain `GROUP BY channel, FLOOR(event_time TO HOUR)` ([04-01](../01-count-by-key/README.md) style) updates the result for every event, however late, but keeps state for every hour forever, so it needs a [state TTL](../09-state-ttl/README.md).
-
-## Summary
-
-- The watermark is Flink's "all events up to this time have arrived". It is driven by the data, not by the clock.
-- A window is emitted once, when the watermark passes its end. Events for an emitted window are **dropped without an error**: catch them with `CURRENT_WATERMARK`.
-- An empty or quiet Kafka partition stops the watermark. Set `table.exec.source.idle-timeout`.
-- A job that is `RUNNING` but emits no window results: look at the **Watermarks** tab first.

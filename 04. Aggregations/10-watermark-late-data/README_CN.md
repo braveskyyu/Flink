@@ -182,10 +182,3 @@ Kafka 的每个分区有自己的 watermark，source 往下游传的是其中**�
 先测量实际数据的乱序程度：比较每个事件的 `event_time` 和它到达 Kafka 的时间（`timestamp` 元数据列）。延迟要覆盖绝大部分事件，剩下的用查询 (3) 的办法捕获。
 
 如果迟到的事件必须改变结果，就不应该用窗口：用普通的 `GROUP BY channel, FLOOR(event_time TO HOUR)`（[04-01](../01-count-by-key/README_CN.md) 的写法），不管事件来得多晚都会更新结果；但它会永久保存每个小时的状态，所以需要设置[状态 TTL](../09-state-ttl/README_CN.md)。
-
-## 要点总结
-
-- watermark 是 Flink 的判断：“这个时间之前的事件都到齐了”。它由数据推动，不由时钟推动。
-- 窗口在 watermark 超过它的结束时间时输出一次。已经输出的窗口再收到事件，会**直接丢掉，不报错**：用 `CURRENT_WATERMARK` 把它们捕获下来。
-- 空的或很安静的 Kafka 分区会让 watermark 停住。要设置 `table.exec.source.idle-timeout`。
-- 作业是 `RUNNING`，但窗口一直没有结果：先看 **Watermarks** 标签页。

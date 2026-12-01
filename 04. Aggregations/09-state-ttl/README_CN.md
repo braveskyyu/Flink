@@ -130,9 +130,3 @@ A1003  count=2  total=100.00     ← 30 秒内有更新：状态还在，结果�
 ```
 
 **6. 停止作业**：Flink UI → `ag09-state-ttl` → Cancel Job
-
-## 要点总结
-
-- 状态 TTL 能防止状态无限增长，但**过期的 key 会从 0 重新开始**，而且不会有任何提示。TTL 要设得**比同一个 key 两次更新之间的最长间隔还长**。
-- 适合的场景：按交易 ID 去重（重复消息几分钟内就会到，不会隔几个月）；对不再使用的 key 做 join 和聚合。
-- 窗口聚合（[04-03](../03-tumbling-windows/README_CN.md) 到 [04-05](../05-cumulating-windows/README_CN.md)、[04-08](../08-top-n-per-window/README_CN.md)）不需要 TTL：窗口关闭时状态就会被删掉。

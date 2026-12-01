@@ -198,10 +198,3 @@ Flink 这一行是用第 7 步之后的 topic 实际测试的：Flink SQL 查询
 | 输出的延迟 | 立即 | 最多一个 checkpoint 间隔 |
 | 对消费者的要求 | 没有 | `read_committed` |
 | 常见用法 | 按 key 写数据库（这里其他所有例子） | Kafka 到 Kafka 的管道，每个事件必须恰好到达一次，比如触发付款或告警的事件 |
-
-## 要点总结
-
-- Checkpoint 保证**状态**的 exactly-once。端到端的 exactly-once 还需要 sink 能**覆盖**（按 key 幂等写入），或者**跟着 checkpoint 一起提交**（事务）。
-- At-least-once 的 Kafka sink 在故障后会产生重复：测试中 E06–E08 各出现两次。
-- Exactly-once 的 Kafka sink 跟着每个 checkpoint 提交：没有重复，但输出最多延迟一个 checkpoint 间隔，而且消费者必须用 `read_committed`。
-- `properties.transaction.timeout.ms` 要设成 15 分钟以内（或者调大 broker 的上限），每个作业用唯一的 `sink.transactional-id-prefix`。

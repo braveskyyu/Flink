@@ -144,9 +144,3 @@ All correct: the job restored the counts from the savepoint and read Kafka from 
 | What for | Recovering from failures | Planned stops: upgrades, maintenance, moving a job, changing parallelism |
 | Kept after the job ends | No, by default (see [case 4](../04-resume-from-checkpoint/README.md)) | Yes, until it is deleted |
 | Resume with | Automatic restart | `execution.savepoint.path` when submitting |
-
-## Summary
-
-- To stop a stateful job and continue later, **stop it with a savepoint** and **resume from that savepoint**. Starting it fresh loses the state, even when the Kafka offsets are right.
-- Resume with the **same SQL**. Changing the query (for example adding a column to the `GROUP BY`) changes the state the job keeps, and the savepoint may no longer fit.
-- Why not simply re-read the topic from the beginning (`earliest-offset`)? That rebuilds the state only if Kafka still has every message. Topics keep messages for a limited time (7 days by default), and re-reading months of data is slow.

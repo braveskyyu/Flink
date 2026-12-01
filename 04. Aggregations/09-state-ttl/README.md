@@ -130,9 +130,3 @@ A1003  count=2  total=100.00     ← updated within 30 s: state kept, same resul
 ```
 
 **6. Stop the job**: Flink UI → `ag09-state-ttl` → Cancel Job
-
-## Summary
-
-- A state TTL keeps state from growing forever, but **an expired key starts again from zero**, and nothing reports that it happened. Set it **longer than the longest gap** between two updates of the same key.
-- Good uses: deduplication by transaction ID (a duplicate arrives within minutes, not months), joins and aggregations over keys that stop being used.
-- Window aggregations ([04-03](../03-tumbling-windows/README.md) to [04-05](../05-cumulating-windows/README.md), [04-08](../08-top-n-per-window/README.md)) do not need a TTL: their state is dropped when the window closes.

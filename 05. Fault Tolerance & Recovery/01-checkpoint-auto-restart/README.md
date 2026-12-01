@@ -140,10 +140,3 @@ A1004  count=2  total=800.00
 ```
 
 **10. Stop the job**: Flink UI → `ft01-checkpoint-auto-restart` → Cancel Job.
-
-## Summary
-
-- A checkpoint saves the **position in Kafka** and the **state** together. After a failure both go back to the same point, so the state counts every message exactly once.
-- Messages after the checkpoint are **replayed**. The sink must cope with seeing some results again; an upsert sink does.
-- If the TaskManager does not come back before the restart attempts run out (here 10 × 10 s), the job is marked `FAILED`. If the job keeps its checkpoints (see [case 4](../04-resume-from-checkpoint/README.md)), it can then be resumed from the last one by hand.
-- Without checkpointing, Flink does not restart a failed job at all (the default restart strategy is then `none`).

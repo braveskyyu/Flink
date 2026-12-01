@@ -110,14 +110,3 @@ A1004  count=1  total=500.00
 **7. 取消作业，确认 checkpoint 被保留**
 
 Flink UI → `ft04-resume-from-checkpoint` → Cancel Job，然后再执行一次第 4 步的命令。现在显示的是新作业 ID 下的一个 checkpoint：因为设置了 `RETAIN_ON_CANCELLATION`，它没有被删除，作业还可以再次从它恢复。
-
-## 要点总结
-
-| 故障 | 谁来恢复作业 | Case |
-|---|---|---|
-| 某个 task 或 TaskManager 失败 | Flink 自动从最近的 checkpoint 恢复 | [01](../01-checkpoint-auto-restart/README_CN.md) |
-| JobManager 失败，**有** HA | Flink 自动恢复：备用 JobManager 接管，并从最近的 checkpoint 恢复各个作业 | （需要 ZooKeeper 或 Kubernetes） |
-| JobManager 失败，**没有** HA | 手动从保留的 checkpoint 恢复 | 04 |
-| 计划内停机 | 手动从 savepoint 恢复 | [03](../03-savepoint-stop-resume/README_CN.md) |
-
-生产环境里，JobManager 应该开启 HA，checkpoint 放在共享存储上（HDFS、S3、NFS）。这样 JobManager 故障也能像 TaskManager 故障一样自动处理。保留的 checkpoint 仍然可以作为最后的保底手段。

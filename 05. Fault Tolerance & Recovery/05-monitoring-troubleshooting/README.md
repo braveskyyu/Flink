@@ -199,10 +199,3 @@ In the test, after stopping the generator and letting the job finish: 3,235,000 
 | Not enough parallelism | Every task of the job is busy | Increase the parallelism (up to the number of Kafka partitions for the source); resume from a savepoint |
 | Data skew: one key gets most of the data | One parallel instance busy, the others idle: **Data Skew** in the job graph, **BackPressure** tab per subtask | A different key, or pre-aggregating before the hot key |
 | Large state on disk (RocksDB) | Busy, slow checkpoints, high disk use | More memory for the state backend; state TTL ([04-09](../../04.%20Aggregations/09-state-ttl/README.md)) |
-
-## Summary
-
-- A job can be `RUNNING` without errors and still be **useless**: watch the **consumer lag**, and alert when it keeps growing.
-- The bottleneck is the first task, from the source onwards, that is **busy and not backpressured**.
-- Slow and growing checkpoint durations are an early sign of backpressure.
-- To change a stateful job, stop it with a savepoint and resume from it.

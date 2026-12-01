@@ -199,10 +199,3 @@ docker compose run --rm sql-client bin/sql-client.sh -D "execution.savepoint.pat
 | 并行度不够 | 作业里每个 task 都很忙 | 提高并行度（source 最多到 Kafka 分区数），从 savepoint 恢复 |
 | 数据倾斜：一个 key 占了大部分数据 | 一个并行实例很忙，其他的很闲：作业图里的 **Data Skew**，**BackPressure** 标签页里按 subtask 看 | 换一个 key，或者在热点 key 之前先做预聚合 |
 | 磁盘上的大状态（RocksDB） | 很忙、checkpoint 慢、磁盘使用高 | 给 state backend 更多内存；状态 TTL（[04-09](../../04.%20Aggregations/09-state-ttl/README_CN.md)） |
-
-## 要点总结
-
-- 作业可以是 `RUNNING`、没有任何报错，但其实**已经没用了**：要盯住 **consumer lag**，它持续上涨时就告警。
-- 从 source 往后看，第一个 **busy、但没有被反压**的 task 就是瓶颈。
-- checkpoint 越来越慢，是反压的早期信号。
-- 要修改有状态的作业，先带 savepoint 停止，再从 savepoint 恢复。

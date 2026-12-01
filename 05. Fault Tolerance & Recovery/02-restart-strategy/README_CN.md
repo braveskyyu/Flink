@@ -117,12 +117,3 @@ P03  A1001  amount=12x.50  reason=amount is not a number
 4 笔有效交易都统计进去了，`P03` 被单独放在 `ft02_bad_txn` 里。
 
 **7. 停止作业**：Flink UI → `ft02-restart-strategy-fixed` → Cancel Job。（`ft02-restart-strategy` 已经是失败状态。）
-
-## 要点总结
-
-| | 临时故障（TaskManager 丢失、网络问题） | 坏数据（毒消息） |
-|---|---|---|
-| 重启有用吗？ | 有用，下一次通常就成功了（[case 1](../01-checkpoint-auto-restart/README_CN.md)） | 没用，同一条消息每次都失败 |
-| 怎么办 | 选择重启次数和间隔都足够的重启策略 | 在 SQL 里处理坏数据：`TRY_CAST`、`COALESCE`、过滤条件、死信表 |
-
-如果 JSON 根本无法解析，Kafka source 的选项 `'json.ignore-parse-errors' = 'true'` 会跳过这条消息（[01-01](../../01.%20Kafka%20to%20MongoDB/01-basic-pipeline/README_CN.md) 用了它）。但这条消息就被悄悄丢掉了；死信表则会把它保留下来。

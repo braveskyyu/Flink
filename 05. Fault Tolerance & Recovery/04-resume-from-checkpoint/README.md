@@ -110,14 +110,3 @@ The counts from batch 1 came back from the checkpoint, and batch 2 was added on 
 **7. Cancel the job and check that the checkpoint is kept**
 
 Flink UI → `ft04-resume-from-checkpoint` → Cancel Job, then run the command from step 4 again. It now shows a checkpoint of the new job ID: because of `RETAIN_ON_CANCELLATION` it was not deleted, and the job could be resumed from it again.
-
-## Summary
-
-| Failure | Who recovers the job | Case |
-|---|---|---|
-| A task or TaskManager fails | Flink, automatically, from the latest checkpoint | [01](../01-checkpoint-auto-restart/README.md) |
-| The JobManager fails, **with** HA | Flink, automatically: a standby JobManager takes over and restores the jobs from their latest checkpoints | (needs ZooKeeper or Kubernetes) |
-| The JobManager fails, **without** HA | Manually, from a retained checkpoint | 04 |
-| Planned stop | Manually, from a savepoint | [03](../03-savepoint-stop-resume/README.md) |
-
-In production, run the JobManager with HA and keep checkpoints on shared storage (HDFS, S3, NFS), so that a JobManager failure is handled like a TaskManager failure. Retained checkpoints are still useful as a last resort.

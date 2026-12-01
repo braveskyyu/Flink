@@ -140,10 +140,3 @@ A1004  count=2  total=800.00
 ```
 
 **10. 停止作业**：Flink UI → `ft01-checkpoint-auto-restart` → Cancel Job。
-
-## 要点总结
-
-- Checkpoint 把 **Kafka 里的位置**和**状态**一起保存。故障后两者退回到同一个点，所以状态里每条消息只算一次。
-- Checkpoint 之后的消息会被**重放**。sink 必须能承受部分结果再写一次；upsert sink 可以做到。
-- 如果在重启次数用完之前（这里是 10 次 × 10 秒）TaskManager 还没回来，作业会变成 `FAILED`。如果作业保留了 checkpoint（见 [case 4](../04-resume-from-checkpoint/README_CN.md)），之后可以手动从最后一个 checkpoint 恢复。
-- 不开启 checkpoint 时，Flink 根本不会重启失败的作业（这时默认重启策略是 `none`）。

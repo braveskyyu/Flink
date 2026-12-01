@@ -142,10 +142,3 @@ LN0003  balance=0.00  version=2          ← stays newest ✅
 ```
 
 **6. Stop the job**: Flink UI (<http://localhost:8081>) → `example-01-key-ordering-and-dedup` → Cancel Job.
-
-## Summary
-
-| | Solves | Does not solve |
-|---|---|---|
-| Message key = account number | One account is ordered **inside Kafka** | Upstream re-sending or replaying old messages (batch 2 is exactly that; a correct key does not help) |
-| Flink dedup by version | Duplicate and late old messages cannot overwrite newer data | Requires a **reliable version** in the message |

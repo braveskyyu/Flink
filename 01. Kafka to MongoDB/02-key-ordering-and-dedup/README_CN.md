@@ -142,10 +142,3 @@ LN0003  balance=0.00  version=2          ← 保持最新 ✅
 ```
 
 **6. 停止作业**：Flink UI（<http://localhost:8081>）→ `example-01-key-ordering-and-dedup` → Cancel Job。
-
-## 要点总结
-
-| | 解决什么 | 解决不了什么 |
-|---|---|---|
-| 消息 key = 账号 | 同一账号**在 Kafka 里**有序 | 上游本身重发、重放了旧消息（第二批就是这种情况，key 再对也没用） |
-| Flink 按 version 去重 | 重复、迟到的旧消息不会覆盖新数据 | 前提是消息里**有可靠的版本号** |

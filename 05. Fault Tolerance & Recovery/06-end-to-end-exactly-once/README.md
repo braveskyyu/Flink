@@ -198,10 +198,3 @@ So whoever reads the topic, including another Flink job, has to set `read_commit
 | Latency of the output | Immediate | Up to one checkpoint interval |
 | Needs from consumers | Nothing | `read_committed` |
 | Typical use | Writing to a database with a key (all other examples here) | Kafka-to-Kafka pipelines where every event must arrive once, e.g. events that trigger payments or alerts |
-
-## Summary
-
-- Checkpoints make the **state** exactly-once. End-to-end exactly-once also needs a sink that either **overwrites** (idempotent writes by key) or **commits with the checkpoint** (transactions).
-- An at-least-once Kafka sink produces duplicates after a failure: in the test, E06–E08 twice.
-- The exactly-once Kafka sink commits with each checkpoint: no duplicates, but output is delayed by up to one checkpoint interval, and consumers must use `read_committed`.
-- Set `properties.transaction.timeout.ms` to 15 minutes or less (or raise the broker limit), and a unique `sink.transactional-id-prefix` per job.

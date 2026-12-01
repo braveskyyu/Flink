@@ -144,9 +144,3 @@ A1004  count=1  total=500.00
 | 用来做什么 | 故障恢复 | 计划内停机：升级、维护、迁移作业、调整并行度 |
 | 作业结束后是否保留 | 默认不保留（见 [case 4](../04-resume-from-checkpoint/README_CN.md)） | 保留，直到手动删除 |
 | 怎么恢复 | 自动重启 | 提交作业时指定 `execution.savepoint.path` |
-
-## 要点总结
-
-- 有状态的作业要停下来、之后再继续，就要**带 savepoint 停止**，然后**从这个 savepoint 恢复**。直接重新启动会丢掉状态，即使 Kafka offset 是对的。
-- 恢复时要用**同样的 SQL**。修改查询（比如在 `GROUP BY` 里加一列）会改变作业保存的状态，savepoint 可能就对不上了。
-- 为什么不直接从头重新读 topic（`earliest-offset`）？只有 Kafka 还保留着所有消息，这样才能重建状态。Topic 只保留一段时间的消息（默认 7 天），而且重新读几个月的数据也很慢。
