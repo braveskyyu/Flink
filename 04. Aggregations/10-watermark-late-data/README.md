@@ -47,8 +47,6 @@ The watermark is driven by the **data**, not by the clock. If no new events arri
 SET 'table.exec.source.idle-timeout' = '10 s';
 ```
 
-See [Pitfall: a partition without messages](#pitfall-a-partition-without-messages) below.
-
 **(3) Hourly windows**: the same query as in 04-03.
 
 ```sql
