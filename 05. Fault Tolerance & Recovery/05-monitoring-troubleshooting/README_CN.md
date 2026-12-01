@@ -4,7 +4,7 @@
 
 [⬆ 返回首页](../../README_CN.md) | [05. Fault Tolerance & Recovery](../README_CN.md)
 
-**场景**：交易以每秒 5,000 笔的速度到达。一个作业在 MongoDB 里维护每个账户的累计笔数和金额。作业状态是 `RUNNING`，也没有报错，但 MongoDB 里的统计越来越落后。你要发现它**落后了**，找出瓶颈**在哪里**、**为什么**，修好它，并确认作业已经追上。
+**场景**：交易以每秒 5,000 笔的速度到达。一个作业在 MongoDB 里维护每个账户的累计笔数和金额。作业状态是 `RUNNING`，也没有报错，但 MongoDB 里的统计越来越落后。这个 case 演示怎样发现它**落后了**，找出瓶颈**在哪里**、**为什么**，修好它，并确认作业已经追上。
 
 ```
 generate.sql ─(5,000/秒)─► ft05.txn ─► Source ─► GROUP BY acct_no ─► MongoDB  ft.ft05_account_totals
@@ -16,7 +16,7 @@ generate.sql ─(5,000/秒)─► ft05.txn ─► Source ─► GROUP BY acct_no
 
 | 文件 | 作用 |
 |---|---|
-| [generate.sql](generate.sql) | 测试数据：一个 Flink 作业，用内置的 `datagen` connector 每秒往 `ft05.txn` 写 5,000 笔随机交易，直到你取消它 |
+| [generate.sql](generate.sql) | 测试数据：一个 Flink 作业，用内置的 `datagen` connector 每秒往 `ft05.txn` 写 5,000 笔随机交易，直到被取消为止 |
 | [job.sql](job.sql) | 故意带了一个性能问题的作业 |
 | [job-fixed.sql](job-fixed.sql) | 修好问题的同一个作业 |
 
@@ -36,7 +36,7 @@ generate.sql ─(5,000/秒)─► ft05.txn ─► Source ─► GROUP BY acct_no
 
 > 这些命令要在 **Windows PowerShell** 里执行，不要用 cmd（命令提示符）：其中有些用的是 PowerShell 的语法，在 cmd 里会出错。
 
-> ⚠️ 这个 case 大约 10 分钟内会占用 3 个 task slot 中的 2 个；生成器会一直往 Kafka 写数据，直到你取消它（第 9 步）。
+> ⚠️ 这个 case 大约 10 分钟内会占用 3 个 task slot 中的 2 个；生成器会一直往 Kafka 写数据，直到被取消为止（第 9 步）。
 
 **1. 创建 topic，启动生成器**
 
@@ -131,7 +131,7 @@ Source: txn[1] -> Calc[2]      1              99      1936
 GroupAggregate[4] -> Cons    100               0      2139
 ```
 
-每秒大约处理 2,000 条，而每秒进来 5,000 条。这些速率是最近一分钟的平均值，所以反应比较慢；具体数字取决于你的机器。（记录数只在 task **之间**统计：在 Metrics 标签页和作业图下面的表格里，source 的接收记录数和 sink 的发送记录数都是 0。）
+每秒大约处理 2,000 条，而每秒进来 5,000 条。这些速率是最近一分钟的平均值，所以反应比较慢；具体数字取决于机器配置。（记录数只在 task **之间**统计：在 Metrics 标签页和作业图下面的表格里，source 的接收记录数和 sink 的发送记录数都是 0。）
 
 **6. 看 checkpoint**：作业 → **Checkpoints** → **History**
 
@@ -157,7 +157,7 @@ MongoDB sink 平时会把行攒起来批量写：最多 `1000` 行（`sink.buffe
 docker compose exec jobmanager ./bin/flink list -r
 ```
 
-带 savepoint 停止 `ft05-monitoring`（换成你的作业 ID；不是 `ft05-generator` 的 ID）：
+带 savepoint 停止 `ft05-monitoring`（换成实际的作业 ID；不是 `ft05-generator` 的 ID）：
 
 ```powershell
 docker compose exec jobmanager ./bin/flink stop --savepointPath file:///tmp/flink-savepoints <作业 ID>
@@ -167,7 +167,7 @@ docker compose exec jobmanager ./bin/flink stop --savepointPath file:///tmp/flin
 Savepoint completed. Path: file:/tmp/flink-savepoints/savepoint-feefe7-076aa3a841da
 ```
 
-用 [job-fixed.sql](job-fixed.sql)（去掉了那个 sink 选项的同一个作业）从这个 savepoint 恢复（换成你的 savepoint 路径）：
+用 [job-fixed.sql](job-fixed.sql)（去掉了那个 sink 选项的同一个作业）从这个 savepoint 恢复（换成实际的 savepoint 路径）：
 
 ```powershell
 docker compose run --rm sql-client bin/sql-client.sh -D "execution.savepoint.path=file:/tmp/flink-savepoints/savepoint-feefe7-076aa3a841da" -f "/examples/05. Fault Tolerance & Recovery/05-monitoring-troubleshooting/job-fixed.sql"

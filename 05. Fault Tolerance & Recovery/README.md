@@ -4,7 +4,7 @@
 
 [⬆ Examples home](../README.md)
 
-What happens to a running Flink job when something goes wrong, and how it gets back to the right result: automatic restarts from checkpoints, restart strategies, savepoints for planned stops, resuming after the JobManager itself is lost, monitoring a job that falls behind, and end-to-end exactly-once output. Cases 1 to 5 use the same simple job (a running transaction count and total per account), so you can focus on what happens around it.
+What happens to a running Flink job when something goes wrong, and how it gets back to the right result: automatic restarts from checkpoints, restart strategies, savepoints for planned stops, resuming after the JobManager itself is lost, monitoring a job that falls behind, and end-to-end exactly-once output. Cases 1 to 5 use the same simple job (a running transaction count and total per account), so the focus stays on what happens around it.
 
 ```
 sample data ─(kcat)─► Kafka topic ─► Flink SQL job (with state) ─► MongoDB (database ft)
@@ -14,11 +14,11 @@ sample data ─(kcat)─► Kafka topic ─► Flink SQL job (with state) ─►
 
 ## The 6 cases
 
-| # | Folder | What goes wrong | What you learn |
+| # | Folder | What goes wrong | What it covers |
 |---|---|---|---|
 | 1 | [01-checkpoint-auto-restart](01-checkpoint-auto-restart/README.md) | A TaskManager crashes | Checkpoints, automatic restart, replay without double counting |
 | 2 | [02-restart-strategy](02-restart-strategy/README.md) | One bad message makes the job fail again and again | Restart strategies, why restarts cannot fix bad data, a dead letter collection with `TRY_CAST` |
-| 3 | [03-savepoint-stop-resume](03-savepoint-stop-resume/README.md) | You need to stop the job (e.g. for an upgrade) | Stop with a savepoint and resume from it; why Kafka offsets alone are not enough |
+| 3 | [03-savepoint-stop-resume](03-savepoint-stop-resume/README.md) | The job has to be stopped (e.g. for an upgrade) | Stop with a savepoint and resume from it; why Kafka offsets alone are not enough |
 | 4 | [04-resume-from-checkpoint](04-resume-from-checkpoint/README.md) | The JobManager crashes and the job is gone | Retained checkpoints and resuming from one by hand |
 | 5 | [05-monitoring-troubleshooting](05-monitoring-troubleshooting/README.md) | The job is running but falls further and further behind | Consumer lag, backpressure, busy tasks, slow checkpoints; finding the bottleneck and fixing it |
 | 6 | [06-end-to-end-exactly-once](06-end-to-end-exactly-once/README.md) | Downstream systems receive some records twice after a crash | At-least-once vs exactly-once Kafka sinks, Kafka transactions, `read_committed` |
@@ -30,7 +30,7 @@ sample data ─(kcat)─► Kafka topic ─► Flink SQL job (with state) ─►
 | **State** | What a job remembers between events, e.g. the running count per account. It lives in the TaskManager. |
 | **Checkpoint** | A snapshot Flink takes **automatically** at a fixed interval: the Kafka offsets the source has read up to, plus the state of every operator, taken consistently at the same point in the stream. Used to recover from failures. |
 | **Restart strategy** | What Flink does when a task fails: restart the job from the latest checkpoint, how often, and when to give up. |
-| **Savepoint** | The same kind of snapshot, but taken **by you**, on purpose, to stop a job and start it again later (upgrades, maintenance, moving to another cluster). |
+| **Savepoint** | The same kind of snapshot, but taken **manually**, on purpose, to stop a job and start it again later (upgrades, maintenance, moving to another cluster). |
 | **Retained checkpoint** | A checkpoint that is kept on disk after the job stops, so it can be used like a savepoint. |
 | **High availability (HA)** | In production, a standby JobManager plus ZooKeeper or Kubernetes takes over automatically when the JobManager fails. This local setup has no HA, which is why case 4 resumes by hand. |
 
@@ -123,7 +123,7 @@ docker exec broker /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server lo
 
 When a job is restored, `scan.startup.mode` is ignored. This is why case 3 shows that the right offsets alone are not enough: a fresh start continues from the committed offsets, but the running totals start again from zero.
 
-## Before you start
+## Prerequisites
 
 The environment must be running; see [Installation](../README.md#installation) on the examples home page. All commands are run in **Windows PowerShell** (not cmd), from the **examples folder** (the one that contains `docker-compose.yml`).
 

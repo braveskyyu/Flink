@@ -12,13 +12,13 @@ sample data ─(kcat)─► Kafka topic ─► Flink SQL job ─► MongoDB (dat
 
 ## The 3 cases
 
-| # | Folder | Topic | What you learn |
+| # | Folder | Topic | What it covers |
 |---|---|---|---|
 | 1 | [01-basic-pipeline](01-basic-pipeline/README.md) | The basic pipeline | Kafka source table, MongoDB sink table, `INSERT INTO … SELECT`, upsert by primary key |
 | 2 | [02-key-ordering-and-dedup](02-key-ordering-and-dedup/README.md) | Ordering and deduplication | Message keys and partitions, ordering per key, keeping only the newest version with `ROW_NUMBER() … WHERE rn = 1` |
 | 3 | [03-cdc-debezium-json](03-cdc-debezium-json/README.md) | CDC | Applying Debezium change events (insert, update, delete) to MongoDB with `debezium-json`; aggregations on a changelog |
 
-## Before you start
+## Prerequisites
 
 The environment must be running; see [Installation](../README.md#installation) on the examples home page. All commands are run in **Windows PowerShell** (not cmd), from the **examples folder** (the one that contains `docker-compose.yml`).
 
@@ -30,7 +30,7 @@ The environment must be running; see [Installation](../README.md#installation) o
 | 02 | `loan-account-v2` | `loan_account_naive`, `loan_account_v2` | `acct_no` |
 | 03 | `lnsdb.LNS.LOAN_ACCOUNT` | `loan_account_cdc`, `loan_type_summary_cdc` | `acct_no` / `loan_type` |
 
-You can browse the results in **MongoDB Compass**: connect to `mongodb://localhost:27017` → database `bank`.
+The results can also be browsed in **MongoDB Compass**: connect to `mongodb://localhost:27017` → database `bank`.
 
 ## Running a case again (clean slate)
 

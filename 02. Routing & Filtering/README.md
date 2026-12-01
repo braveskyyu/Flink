@@ -54,7 +54,7 @@ The Kafka and MongoDB SQL connectors are built into the Flink image, so the jobs
 
 - Every sink defines a primary key, so it works in **upsert** mode: one document per key, and processing the same row again does not create a duplicate.
 - With a single-field key, `_id` is that field's value; with several fields, `_id` is a nested document, e.g. `_id: { acct_no: 'A1001', window_start: ... }`.
-- You can browse the results in **MongoDB Compass**: connect to `mongodb://localhost:27017` → database `rf`. In the Documents tab, click refresh or **Find** to re-run the query.
+- The results can also be browsed in **MongoDB Compass**: connect to `mongodb://localhost:27017` → database `rf`. In the Documents tab, click refresh or **Find** to re-run the query.
 - `TIMESTAMP(3)` columns are stored as `ISODate('...Z')`. The value is unchanged (10:04 stays 10:04); the type has no time zone, so it is stored as if it were UTC.
 
 ## Every case follows the same 4 steps
@@ -83,7 +83,7 @@ Input data can also be viewed in Kafka UI (<http://localhost:8080>).
 
 **(4) Stop the job**: in the Flink UI (<http://localhost:8081>), open the job and click **Cancel Job**.
 
-> ⚠️ **Always stop jobs you no longer need.** The local Flink cluster has **3 slots**, each job uses 1, so at most 3 jobs can run at once. When the slots are full, a new job stays in CREATED / SCHEDULED.
+> ⚠️ **Always stop jobs that are no longer needed.** The local Flink cluster has **3 slots**, each job uses 1, so at most 3 jobs can run at once. When the slots are full, a new job stays in CREATED / SCHEDULED.
 
 ## Cases that use event time (3, 5, 6, 7) need a 1-partition input topic
 

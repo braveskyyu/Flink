@@ -55,7 +55,7 @@ tEnv.from("txn")
     .executeInsert("account_totals");
 ```
 
-**DataStream API**：处理的是 Java 对象，每个事件怎么处理由你自己决定。
+**DataStream API**：处理的是 Java 对象，每个事件怎么处理完全由程序决定。
 
 ```java
 StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();

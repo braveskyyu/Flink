@@ -4,7 +4,7 @@
 
 [⬆ Examples home](../../README.md) | [05. Fault Tolerance & Recovery](../README.md)
 
-**Scenario**: transactions arrive at 5,000 per second. A job keeps a running count and total per account in MongoDB. The job is `RUNNING` and shows no error, but the totals in MongoDB fall further and further behind. You find out **that** it is behind, **where** the bottleneck is and **why**, fix it, and check that the job has caught up.
+**Scenario**: transactions arrive at 5,000 per second. A job keeps a running count and total per account in MongoDB. The job is `RUNNING` and shows no error, but the totals in MongoDB fall further and further behind. This case shows how to find out **that** it is behind, **where** the bottleneck is and **why**, how to fix it, and how to check that the job has caught up.
 
 ```
 generate.sql ─(5,000/s)─► ft05.txn ─► Source ─► GROUP BY acct_no ─► MongoDB  ft.ft05_account_totals
@@ -16,7 +16,7 @@ generate.sql ─(5,000/s)─► ft05.txn ─► Source ─► GROUP BY acct_no �
 
 | File | Purpose |
 |---|---|
-| [generate.sql](generate.sql) | Test data: a Flink job that writes 5,000 random transactions per second to `ft05.txn` with the built-in `datagen` connector, until you cancel it |
+| [generate.sql](generate.sql) | Test data: a Flink job that writes 5,000 random transactions per second to `ft05.txn` with the built-in `datagen` connector, until it is cancelled |
 | [job.sql](job.sql) | The job with a performance problem built in |
 | [job-fixed.sql](job-fixed.sql) | The same job with the problem fixed |
 
@@ -36,7 +36,7 @@ generate.sql ─(5,000/s)─► ft05.txn ─► Source ─► GROUP BY acct_no �
 
 > Run these commands in **Windows PowerShell**, not in cmd (Command Prompt): several of them use PowerShell syntax and fail in cmd.
 
-> ⚠️ This case uses 2 of the 3 task slots for about 10 minutes, and the generator keeps writing to Kafka until you cancel it (step 9).
+> ⚠️ This case uses 2 of the 3 task slots for about 10 minutes, and the generator keeps writing to Kafka until it is cancelled (step 9).
 
 **1. Create the topic and start the generator**
 
@@ -131,7 +131,7 @@ Source: txn[1] -> Calc[2]      1              99      1936
 GroupAggregate[4] -> Cons    100               0      2139
 ```
 
-About 2,000 records per second, while 5,000 arrive. The rates are averages over the last minute, so they react slowly; your numbers depend on your machine. (Records are only counted **between** tasks: in the Metrics tab and the table under the job graph, the source shows no records received and the sink no records sent.)
+About 2,000 records per second, while 5,000 arrive. The rates are averages over the last minute, so they react slowly; the exact numbers depend on the machine. (Records are only counted **between** tasks: in the Metrics tab and the table under the job graph, the source shows no records received and the sink no records sent.)
 
 **6. Look at the checkpoints**: job → **Checkpoints** → **History**
 
@@ -157,7 +157,7 @@ The job has state (the count per account), so it must not just be cancelled and 
 docker compose exec jobmanager ./bin/flink list -r
 ```
 
-Stop `ft05-monitoring` with a savepoint (use your job ID; not the ID of `ft05-generator`):
+Stop `ft05-monitoring` with a savepoint (replace with the actual job ID; not the ID of `ft05-generator`):
 
 ```powershell
 docker compose exec jobmanager ./bin/flink stop --savepointPath file:///tmp/flink-savepoints <job ID>
@@ -167,7 +167,7 @@ docker compose exec jobmanager ./bin/flink stop --savepointPath file:///tmp/flin
 Savepoint completed. Path: file:/tmp/flink-savepoints/savepoint-feefe7-076aa3a841da
 ```
 
-Resume from it with [job-fixed.sql](job-fixed.sql), the same job without that sink option (use your savepoint path):
+Resume from it with [job-fixed.sql](job-fixed.sql), the same job without that sink option (replace with the actual savepoint path):
 
 ```powershell
 docker compose run --rm sql-client bin/sql-client.sh -D "execution.savepoint.path=file:/tmp/flink-savepoints/savepoint-feefe7-076aa3a841da" -f "/examples/05. Fault Tolerance & Recovery/05-monitoring-troubleshooting/job-fixed.sql"
@@ -193,7 +193,7 @@ In the test, after stopping the generator and letting the job finish: 3,235,000 
 
 ## What usually causes backpressure
 
-| Cause | What you see | Typical fix |
+| Cause | Symptom | Typical fix |
 |---|---|---|
 | A slow sink (one write per row, a slow or remote database) | The task with the sink is busy | Batch writes; more sink parallelism; a faster target |
 | Not enough parallelism | Every task of the job is busy | Increase the parallelism (up to the number of Kafka partitions for the source); resume from a savepoint |

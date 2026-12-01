@@ -26,7 +26,7 @@ One job writes two collections side by side: `loan_account_naive` without dedupl
 | [job.sql](job.sql) | The Flink SQL job with message keys and deduplication; **focus on (1) and (4)** |
 | [data/01-in-order.txt](data/01-in-order.txt) | Batch 1: changes in their normal order. LN0001 goes version 1 → 2 → 3 |
 | [data/02-late-and-duplicate.txt](data/02-late-and-duplicate.txt) | Batch 2: a duplicate LN0001 v2, a late LN0001 v1, a late LN0003 v1 |
-| [data/03-no-order.txt](data/03-no-order.txt) | Extra batch for your own test: LN0002 versions 3, 1, 2, sent in that (wrong) order |
+| [data/03-no-order.txt](data/03-no-order.txt) | Extra batch for further testing: LN0002 versions 3, 1, 2, sent in that (wrong) order |
 
 The environment must be running; see [Installation](../../README.md#installation).
 

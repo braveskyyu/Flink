@@ -4,7 +4,7 @@
 
 [⬆ Examples home](../../README.md) | [04. Aggregations](../README.md)
 
-**Scenario**: the same running transaction count per account as in [04-01](../01-count-by-key/README.md), computed twice: once without a state TTL and once with a TTL of 30 seconds. You can see what a TTL saves, and what it costs.
+**Scenario**: the same running transaction count per account as in [04-01](../01-count-by-key/README.md), computed twice: once without a state TTL and once with a TTL of 30 seconds. The comparison shows what a TTL saves, and what it costs.
 
 ```
                  ┌─► GROUP BY acct_no (no TTL)  ─► agg.ag09_txn_count
@@ -133,6 +133,6 @@ A1003  count=2  total=100.00     ← updated within 30 s: state kept, same resul
 
 ## Summary
 
-- A state TTL keeps state from growing forever, but **an expired key starts again from zero**, and nothing tells you that it happened. Set it **longer than the longest gap** between two updates of the same key.
+- A state TTL keeps state from growing forever, but **an expired key starts again from zero**, and nothing reports that it happened. Set it **longer than the longest gap** between two updates of the same key.
 - Good uses: deduplication by transaction ID (a duplicate arrives within minutes, not months), joins and aggregations over keys that stop being used.
 - Window aggregations ([04-03](../03-tumbling-windows/README.md) to [04-05](../05-cumulating-windows/README.md), [04-08](../08-top-n-per-window/README.md)) do not need a TTL: their state is dropped when the window closes.

@@ -1,10 +1,10 @@
 <p align="right"><b>English</b> | <a href="README_CN.md">中文</a></p>
 
-# 03-06 UDF: your own function in Flink SQL
+# 03-06 UDF: a custom function in Flink SQL
 
 [⬆ Examples home](../../README.md) | [03. Manipulating & Enriching](../README.md)
 
-**Scenario**: before customer data goes to a downstream system, account and mobile numbers must be masked so only the last few digits remain. There is no built-in function for exactly that, so we write one in Java.
+**Scenario**: before customer data goes to a downstream system, account and mobile numbers must be masked so only the last few digits remain. There is no built-in function for exactly that, so this case implements one in Java.
 
 ```
 me06.customer ─► mask_account(acct_no, 4), mask_account(mobile, 3) ─► me.me06_customer_masked (MongoDB, primary key customer_id)

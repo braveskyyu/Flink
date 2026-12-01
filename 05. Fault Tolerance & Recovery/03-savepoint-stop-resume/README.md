@@ -76,7 +76,7 @@ docker compose exec jobmanager ./bin/flink list -r
 30.11.2026 02:05:37 : 677a25173a6d8faecf0f4178ebd8ff30 : ft03-savepoint-stop-resume (RUNNING)
 ```
 
-**4. Stop the job with a savepoint** (use your job ID)
+**4. Stop the job with a savepoint** (replace with the actual job ID)
 
 ```powershell
 docker compose exec jobmanager ./bin/flink stop --savepointPath file:///tmp/flink-savepoints 677a25173a6d8faecf0f4178ebd8ff30
@@ -115,7 +115,7 @@ The new job started from the committed Kafka offsets, so it read only batch 2. B
 
 Cancel this job: Flink UI → `ft03-savepoint-stop-resume` → Cancel Job.
 
-**7. The right way: resume from the savepoint** (use your savepoint path from step 4)
+**7. The right way: resume from the savepoint** (replace with the savepoint path from step 4)
 
 ```powershell
 docker compose run --rm sql-client bin/sql-client.sh -D "execution.savepoint.path=file:/tmp/flink-savepoints/savepoint-677a25-020040033e6a" -f "/examples/05. Fault Tolerance & Recovery/03-savepoint-stop-resume/job.sql"
@@ -140,9 +140,9 @@ All correct: the job restored the counts from the savepoint and read Kafka from 
 
 | | Checkpoint | Savepoint |
 |---|---|---|
-| Who takes it | Flink, automatically, at an interval | You, with `flink stop` / `flink savepoint` or the REST API |
+| Who takes it | Flink, automatically, at an interval | Manually, with `flink stop` / `flink savepoint` or the REST API |
 | What for | Recovering from failures | Planned stops: upgrades, maintenance, moving a job, changing parallelism |
-| Kept after the job ends | No, by default (see [case 4](../04-resume-from-checkpoint/README.md)) | Yes, until you delete it |
+| Kept after the job ends | No, by default (see [case 4](../04-resume-from-checkpoint/README.md)) | Yes, until it is deleted |
 | Resume with | Automatic restart | `execution.savepoint.path` when submitting |
 
 ## Summary

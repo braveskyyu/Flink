@@ -76,7 +76,7 @@ docker compose exec jobmanager ./bin/flink list -r
 30.11.2026 02:05:37 : 677a25173a6d8faecf0f4178ebd8ff30 : ft03-savepoint-stop-resume (RUNNING)
 ```
 
-**4. 带 savepoint 停止作业**（换成你的作业 ID）
+**4. 带 savepoint 停止作业**（换成实际的作业 ID）
 
 ```powershell
 docker compose exec jobmanager ./bin/flink stop --savepointPath file:///tmp/flink-savepoints 677a25173a6d8faecf0f4178ebd8ff30
@@ -115,7 +115,7 @@ A1004  count=1  total=500.00
 
 取消这个作业：Flink UI → `ft03-savepoint-stop-resume` → Cancel Job。
 
-**7. 正确的做法：从 savepoint 恢复**（换成你在第 4 步拿到的 savepoint 路径）
+**7. 正确的做法：从 savepoint 恢复**（换成第 4 步得到的 savepoint 路径）
 
 ```powershell
 docker compose run --rm sql-client bin/sql-client.sh -D "execution.savepoint.path=file:/tmp/flink-savepoints/savepoint-677a25-020040033e6a" -f "/examples/05. Fault Tolerance & Recovery/03-savepoint-stop-resume/job.sql"
@@ -140,9 +140,9 @@ A1004  count=1  total=500.00
 
 | | Checkpoint | Savepoint |
 |---|---|---|
-| 谁来做 | Flink 按间隔自动做 | 你自己，用 `flink stop` / `flink savepoint` 或 REST API |
+| 谁来做 | Flink 按间隔自动做 | 手动触发，用 `flink stop` / `flink savepoint` 或 REST API |
 | 用来做什么 | 故障恢复 | 计划内停机：升级、维护、迁移作业、调整并行度 |
-| 作业结束后是否保留 | 默认不保留（见 [case 4](../04-resume-from-checkpoint/README_CN.md)） | 保留，直到你删掉它 |
+| 作业结束后是否保留 | 默认不保留（见 [case 4](../04-resume-from-checkpoint/README_CN.md)） | 保留，直到手动删除 |
 | 怎么恢复 | 自动重启 | 提交作业时指定 `execution.savepoint.path` |
 
 ## 要点总结

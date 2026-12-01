@@ -80,7 +80,7 @@ docker compose exec jobmanager sh -c "ls -dt /tmp/flink-checkpoints/*/chk-* | he
 /tmp/flink-checkpoints/f88867ee3015993c7aad3493b3309da6/chk-2
 ```
 
-The folder name is the old job ID and `chk-2` is checkpoint number 2. The command shows the most recently written checkpoint of any job; check that the job ID matches the one you saw in the Flink UI.
+The folder name is the old job ID and `chk-2` is checkpoint number 2. The command shows the most recently written checkpoint of any job; check that the job ID matches the one shown in the Flink UI.
 
 **5. Send batch 2 while the job is gone**
 
@@ -88,7 +88,7 @@ The folder name is the old job ID and `chk-2` is checkpoint number 2. The comman
 docker exec kcat kcat -b broker:9092 -t ft04.txn -P -l "/examples/05. Fault Tolerance & Recovery/04-resume-from-checkpoint/data/txn-2.txt"
 ```
 
-**6. Resume from the checkpoint** (use your path from step 4, with `file:` in front)
+**6. Resume from the checkpoint** (replace with the path from step 4, with `file:` in front)
 
 ```powershell
 docker compose run --rm sql-client bin/sql-client.sh -D "execution.savepoint.path=file:/tmp/flink-checkpoints/f88867ee3015993c7aad3493b3309da6/chk-2" -f "/examples/05. Fault Tolerance & Recovery/04-resume-from-checkpoint/job.sql"
@@ -117,7 +117,7 @@ Flink UI → `ft04-resume-from-checkpoint` → Cancel Job, then run the command 
 |---|---|---|
 | A task or TaskManager fails | Flink, automatically, from the latest checkpoint | [01](../01-checkpoint-auto-restart/README.md) |
 | The JobManager fails, **with** HA | Flink, automatically: a standby JobManager takes over and restores the jobs from their latest checkpoints | (needs ZooKeeper or Kubernetes) |
-| The JobManager fails, **without** HA | You, by hand, from a retained checkpoint | 04 |
-| Planned stop | You, from a savepoint | [03](../03-savepoint-stop-resume/README.md) |
+| The JobManager fails, **without** HA | Manually, from a retained checkpoint | 04 |
+| Planned stop | Manually, from a savepoint | [03](../03-savepoint-stop-resume/README.md) |
 
 In production, run the JobManager with HA and keep checkpoints on shared storage (HDFS, S3, NFS), so that a JobManager failure is handled like a TaskManager failure. Retained checkpoints are still useful as a last resort.

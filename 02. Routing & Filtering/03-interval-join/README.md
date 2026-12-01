@@ -4,7 +4,7 @@
 
 [⬆ Examples home](../../README.md) | [02. Routing & Filtering](../README.md)
 
-**Scenario**: a loan disbursement happens in two steps: a **disbursement request** is submitted, and after back-office processing a **disbursement confirmation** is sent. The two messages are on two topics. We want the disbursements confirmed **within 30 minutes** of the request, and how many minutes it took.
+**Scenario**: a loan disbursement happens in two steps: a **disbursement request** is submitted, and after back-office processing a **disbursement confirmation** is sent. The two messages are on two topics. The goal: find the disbursements confirmed **within 30 minutes** of the request, and how many minutes each one took.
 
 ```
 rf03.disb-request (request_id, loan_no, amount, request_time) ──┐

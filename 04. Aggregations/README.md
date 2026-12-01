@@ -25,7 +25,7 @@ sample data ─(kcat)─► Kafka topic ─► Flink SQL job ─► MongoDB (dat
 | 9 | [09-state-ttl](09-state-ttl/README.md) | State TTL | Forget accounts with no transaction for a while, and what that costs | `STATE_TTL` hint / `table.exec.state.ttl` |
 | 10 | [10-watermark-late-data](10-watermark-late-data/README.md) | Watermarks and late data | Hourly volume per channel with out-of-order and late transactions | `WATERMARK`, `CURRENT_WATERMARK`, `table.exec.source.idle-timeout` |
 
-## Before you start
+## Prerequisites
 
 The environment must be running; see [Installation](../README.md#installation) on the examples home page. All commands are run in **Windows PowerShell** (not cmd), from the **examples folder** (the one that contains `docker-compose.yml`).
 
@@ -75,7 +75,7 @@ docker compose run --rm sql-client bin/sql-client.sh -f "/examples/04. Aggregati
 
 **(4) Stop the job** in the Flink UI (<http://localhost:8081>) → **Cancel Job**.
 
-> ⚠️ The Flink cluster has **3 slots**; each running job uses one. Cancel jobs you no longer need.
+> ⚠️ The Flink cluster has **3 slots**; each running job uses one. Cancel jobs that are no longer needed.
 
 ## Cases that use event time (3, 4, 5, 6, 8) need a 1-partition input topic
 

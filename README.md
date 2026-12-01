@@ -25,10 +25,10 @@ What makes it suitable for business-critical pipelines:
 
 Flink offers APIs at different levels. Higher levels are shorter to write; lower levels give more control. All of them run on the same engine and can be mixed in one application.
 
-| API | Language | What you write | Best for |
+| API | Language | What the code looks like | Best for |
 |---|---|---|---|
 | **Flink SQL** | SQL | `CREATE TABLE` for sources and sinks, then `INSERT INTO … SELECT …` | Filtering, transforming, joining, aggregating, deduplicating; most pipelines. **Used in all examples here.** |
-| **Table API** | Java, Python (Scala, deprecated) | The same relational operations as SQL, as method calls in code | SQL-style logic inside an application: built up programmatically, unit-tested, combined with your own code |
+| **Table API** | Java, Python (Scala, deprecated) | The same relational operations as SQL, as method calls in code | SQL-style logic inside an application: built up programmatically, unit-tested, combined with other application code |
 | **DataStream API** | Java, Python | Operators on streams of objects (`map`, `filter`, `keyBy`, `process`, windows), with direct access to state and timers | Logic SQL cannot express: complex event-driven rules, custom state handling, timers, calls to external services |
 
 **Flink SQL**: the job is plain SQL; Kafka topics and MongoDB collections are tables.
@@ -55,7 +55,7 @@ tEnv.from("txn")
     .executeInsert("account_totals");
 ```
 
-**DataStream API**: you work with Java objects and decide yourself how each event is handled.
+**DataStream API**: the program works with Java objects and decides itself how each event is handled.
 
 ```java
 StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
@@ -69,7 +69,7 @@ KafkaSource<String> source = KafkaSource.<String>builder()
 env.fromSource(source, WatermarkStrategy.noWatermarks(), "txn")
    .map(Txn::fromJson)                 // parse each message into an object
    .keyBy(txn -> txn.acctNo)           // one logical stream per account
-   .process(new FraudDetector())       // your own logic, with its own state and timers
+   .process(new FraudDetector())       // custom logic, with its own state and timers
    .sinkTo(alertSink);
 env.execute("fraud-detection");
 ```
@@ -104,7 +104,7 @@ All commands are run from **this folder** (the one that contains `docker-compose
 
 ### Reading the READMEs (optional)
 
-The READMEs are plain Markdown. You can read them on GitHub, or open your local copy in any Markdown tool that renders tables and follows links between pages, for example:
+The READMEs are plain Markdown. They can be read on GitHub, or locally in any Markdown tool that renders tables and follows links between pages, for example:
 
 - **Visual Studio Code** (built-in Markdown preview)
 - **Typora**
@@ -115,7 +115,7 @@ The READMEs are plain Markdown. You can read them on GitHub, or open your local 
 
 #### Optional: Markdown Viewer in Chrome
 
-Markdown Viewer renders the files straight from your disk in Chrome, with working links between pages and a GitHub-like layout. To set it up:
+Markdown Viewer renders the files straight from the local disk in Chrome, with working links between pages and a GitHub-like layout. To set it up:
 
 1. Install **[Markdown Viewer](https://chromewebstore.google.com/detail/markdown-viewer/ckkdlimhmcjmikdlpkmbgfkaikojcbjk)** from the Chrome Web Store → **Add to Chrome**.
 2. Allow it to open local files: go to `chrome://extensions`, click **Details** under Markdown Viewer, and turn on **Allow access to file URLs**.
@@ -140,7 +140,7 @@ The first start builds the Flink image (downloading the two connector jars from 
 docker compose ps
 ```
 
-You should see `broker`, `kcat`, `mongo`, `kafka-ui`, `jobmanager` and `taskmanager` running.
+Expected: `broker`, `kcat`, `mongo`, `kafka-ui`, `jobmanager` and `taskmanager` are running.
 
 | Tool | Address | What it shows |
 |---|---|---|
@@ -170,12 +170,12 @@ docker compose down -v
 | `kcat` | Command-line Kafka client; this folder is mounted at `/examples`, so it can send the test data files |
 | `jobmanager`, `taskmanager` | Flink 1.20 cluster with 3 task slots |
 | `sql-client` | Flink SQL client, started on demand with `docker compose run --rm sql-client ...`; this folder is mounted at `/examples` |
-| `mongo` | MongoDB 8.0, reachable as `mongo:27017` inside the network and `localhost:27017` from your machine |
+| `mongo` | MongoDB 8.0, reachable as `mongo:27017` inside the network and `localhost:27017` from the host machine |
 | `kafka-ui` | Kafka web UI on <http://localhost:8080> |
 
 ## What's inside
 
-| Example | What you learn |
+| Example | What it covers |
 |---|---|
 | [01 – Kafka to MongoDB](01.%20Kafka%20to%20MongoDB/README.md) | The basic pipeline, ordering and deduplication, and CDC, listed below |
 | [02 – Routing & Filtering](02.%20Routing%20%26%20Filtering/README.md) | Seven routing and filtering patterns, listed below |
@@ -185,7 +185,7 @@ docker compose down -v
 
 **01 – Kafka to MongoDB** contains:
 
-| Case | What you learn |
+| Case | What it covers |
 |---|---|
 | [01 – Basic pipeline](01.%20Kafka%20to%20MongoDB/01-basic-pipeline/README.md) | Kafka source table, MongoDB sink table, `INSERT INTO … SELECT`, upsert by primary key |
 | [02 – Key ordering and deduplication](01.%20Kafka%20to%20MongoDB/02-key-ordering-and-dedup/README.md) | Message keys and partitions, ordering per key, keeping only the newest version (Top-N) |
@@ -193,7 +193,7 @@ docker compose down -v
 
 **02 – Routing & Filtering** contains:
 
-| Case | What you learn |
+| Case | What it covers |
 |---|---|
 | [01 – Split a stream](02.%20Routing%20%26%20Filtering/01-split-stream/README.md) | One stream into several with `EXECUTE STATEMENT SET` |
 | [02 – Merge streams](02.%20Routing%20%26%20Filtering/02-merge-streams/README.md) | Several differently-shaped streams into one with `UNION ALL` |
@@ -205,7 +205,7 @@ docker compose down -v
 
 **03 – Manipulating & Enriching** contains:
 
-| Case | What you learn |
+| Case | What it covers |
 |---|---|
 | [01 – Sort events](03.%20Manipulating%20%26%20Enriching/01-sort-events/README.md) | Re-ordering out-of-order events by event time |
 | [02 – Handle timestamps](03.%20Manipulating%20%26%20Enriching/02-handle-timestamps/README.md) | Epoch and AS400 `CYYMMDD` dates; `TIMESTAMP` vs `TIMESTAMP_LTZ`; time zones |
@@ -216,7 +216,7 @@ docker compose down -v
 
 **04 – Aggregations** contains:
 
-| Case | What you learn |
+| Case | What it covers |
 |---|---|
 | [01 – Count by key](04.%20Aggregations/01-count-by-key/README.md) | Continuously updated `GROUP BY` results |
 | [02 – Min / max by key](04.%20Aggregations/02-min-max-by-key/README.md) | `MIN` / `MAX` per key |
@@ -231,7 +231,7 @@ docker compose down -v
 
 **05 – Fault Tolerance & Recovery** contains:
 
-| Case | What you learn |
+| Case | What it covers |
 |---|---|
 | [01 – Checkpoint and automatic restart](05.%20Fault%20Tolerance%20%26%20Recovery/01-checkpoint-auto-restart/README.md) | A TaskManager crash: restart from the latest checkpoint without losing or double-counting data |
 | [02 – Restart strategy](05.%20Fault%20Tolerance%20%26%20Recovery/02-restart-strategy/README.md) | A poison message, restart strategies, and a dead letter collection with `TRY_CAST` |
@@ -274,7 +274,7 @@ Each example README has the exact commands. They always follow the same 4 steps:
    ```
 4. **Stop the job** in the Flink Web UI (open the job → **Cancel Job**).
 
-> ⚠️ The Flink cluster has **3 slots** and every running job uses one. Cancel jobs you no longer need; otherwise new jobs stay in CREATED / SCHEDULED.
+> ⚠️ The Flink cluster has **3 slots** and every running job uses one. Cancel jobs that are no longer needed; otherwise new jobs stay in CREATED / SCHEDULED.
 
 To explore interactively, start the SQL client without `-f`:
 

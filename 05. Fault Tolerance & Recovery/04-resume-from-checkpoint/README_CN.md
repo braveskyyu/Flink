@@ -80,7 +80,7 @@ docker compose exec jobmanager sh -c "ls -dt /tmp/flink-checkpoints/*/chk-* | he
 /tmp/flink-checkpoints/f88867ee3015993c7aad3493b3309da6/chk-2
 ```
 
-文件夹名是之前那个作业的 ID，`chk-2` 是第 2 个 checkpoint。这条命令显示的是所有作业里最近写入的 checkpoint，请确认作业 ID 和你在 Flink UI 里看到的一致。
+文件夹名是之前那个作业的 ID，`chk-2` 是第 2 个 checkpoint。这条命令显示的是所有作业里最近写入的 checkpoint，请确认作业 ID 和 Flink UI 里显示的一致。
 
 **5. 在作业不存在期间发送第 2 批**
 
@@ -88,7 +88,7 @@ docker compose exec jobmanager sh -c "ls -dt /tmp/flink-checkpoints/*/chk-* | he
 docker exec kcat kcat -b broker:9092 -t ft04.txn -P -l "/examples/05. Fault Tolerance & Recovery/04-resume-from-checkpoint/data/txn-2.txt"
 ```
 
-**6. 从 checkpoint 恢复**（换成你在第 4 步拿到的路径，前面加上 `file:`）
+**6. 从 checkpoint 恢复**（换成第 4 步得到的路径，前面加上 `file:`）
 
 ```powershell
 docker compose run --rm sql-client bin/sql-client.sh -D "execution.savepoint.path=file:/tmp/flink-checkpoints/f88867ee3015993c7aad3493b3309da6/chk-2" -f "/examples/05. Fault Tolerance & Recovery/04-resume-from-checkpoint/job.sql"
@@ -117,7 +117,7 @@ Flink UI → `ft04-resume-from-checkpoint` → Cancel Job，然后再执行一�
 |---|---|---|
 | 某个 task 或 TaskManager 失败 | Flink 自动从最近的 checkpoint 恢复 | [01](../01-checkpoint-auto-restart/README_CN.md) |
 | JobManager 失败，**有** HA | Flink 自动恢复：备用 JobManager 接管，并从最近的 checkpoint 恢复各个作业 | （需要 ZooKeeper 或 Kubernetes） |
-| JobManager 失败，**没有** HA | 你手动从保留的 checkpoint 恢复 | 04 |
-| 计划内停机 | 你从 savepoint 恢复 | [03](../03-savepoint-stop-resume/README_CN.md) |
+| JobManager 失败，**没有** HA | 手动从保留的 checkpoint 恢复 | 04 |
+| 计划内停机 | 手动从 savepoint 恢复 | [03](../03-savepoint-stop-resume/README_CN.md) |
 
 生产环境里，JobManager 应该开启 HA，checkpoint 放在共享存储上（HDFS、S3、NFS）。这样 JobManager 故障也能像 TaskManager 故障一样自动处理。保留的 checkpoint 仍然可以作为最后的保底手段。

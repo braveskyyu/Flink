@@ -21,7 +21,7 @@ sample data ─(kcat)─► Kafka topic ─► Flink SQL job ─► MongoDB (dat
 | 5 | [05-expand-arrays](05-expand-arrays/README.md) | Expand arrays into rows | One document per loan tranche | `CROSS JOIN UNNEST` |
 | 6 | [06-udf](06-udf/README.md) | User-defined function | Mask account and mobile numbers with a Java UDF | `ADD JAR`, `CREATE TEMPORARY FUNCTION` |
 
-## Before you start
+## Prerequisites
 
 The environment must be running; see [Installation](../README.md#installation) on the examples home page. All commands are run in **Windows PowerShell** (not cmd), from the **examples folder** (the one that contains `docker-compose.yml`).
 
@@ -56,7 +56,7 @@ docker compose run --rm sql-client bin/sql-client.sh -f "/examples/03. Manipulat
 
 **(4) Stop the job**: in the Flink UI (<http://localhost:8081>), open the job and click **Cancel Job**.
 
-> ⚠️ The Flink cluster has **3 slots**; each running job uses one. Cancel jobs you no longer need.
+> ⚠️ The Flink cluster has **3 slots**; each running job uses one. Cancel jobs that are no longer needed.
 
 ## Cases that use event time (1, 3) need a 1-partition input topic
 

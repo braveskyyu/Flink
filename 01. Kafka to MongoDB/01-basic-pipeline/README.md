@@ -39,7 +39,7 @@ The core idea of Flink SQL: **treat both the Kafka topic and the MongoDB collect
 docker exec kcat kcat -b broker:9092 -t loan-account -P -l "/examples/01. Kafka to MongoDB/01-basic-pipeline/data/loan-account.txt"
 ```
 
-You can see the messages in **Kafka UI**: <http://localhost:8080> → Topics → `loan-account` → Messages.
+The messages are also visible in **Kafka UI**: <http://localhost:8080> → Topics → `loan-account` → Messages.
 
 **2. Submit the Flink SQL job**
 

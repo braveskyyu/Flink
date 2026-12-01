@@ -30,7 +30,7 @@
 | **状态（State）** | 作业在处理事件之间需要记住的东西，比如每个账户当前的笔数。保存在 TaskManager 里。 |
 | **Checkpoint** | Flink 按固定间隔**自动**做的快照：source 读到的 Kafka offset，加上每个算子的状态，在数据流的同一个位置一致地保存下来。用于故障恢复。 |
 | **重启策略（Restart strategy）** | 任务失败时 Flink 怎么做：从最近的 checkpoint 重启作业、重启几次、什么时候放弃。 |
-| **Savepoint** | 同样的快照，但由**你主动**触发，用来停止作业、之后再启动（升级、维护、迁移到另一个集群）。 |
+| **Savepoint** | 同样的快照，但**手动**触发，用来停止作业、之后再启动（升级、维护、迁移到另一个集群）。 |
 | **保留的 checkpoint（Retained checkpoint）** | 作业停止后仍然留在磁盘上的 checkpoint，可以像 savepoint 一样用来恢复。 |
 | **高可用（HA）** | 生产环境里，备用 JobManager 配合 ZooKeeper 或 Kubernetes，在 JobManager 故障时自动接管。本地环境没有 HA，所以 case 4 是手动恢复。 |
 

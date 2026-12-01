@@ -159,7 +159,7 @@ LN0002 is gone from the replica, and PERSONAL is gone from the summary, because 
 
 ## Pitfall: do not put per-event metadata into a replica
 
-The job in this folder deletes LN0002 correctly. It stops doing so if you add the time of the change to the replica, for example with this metadata column in both tables and in the `SELECT`:
+The job in this folder deletes LN0002 correctly. It stops doing so once the time of the change is added to the replica, for example with this metadata column in both tables and in the `SELECT`:
 
 ```sql
 source_ts  TIMESTAMP_LTZ(3) METADATA FROM 'value.source.timestamp' VIRTUAL
@@ -193,7 +193,7 @@ With `source_ts`:
 |---|---|
 | The table's own columns (`acct_no`, `outstanding_bal`, `status`, …), including a `last_updated` column if the table has one | Metadata that changes with every event: `value.source.timestamp`, `value.ingestion-timestamp` |
 
-If you need the time of the last change in MongoDB, the simplest way is a `last_updated` column in the source table itself: it is part of `before` and `after`, so it matches.
+If MongoDB needs the time of the last change, the simplest way is a `last_updated` column in the source table itself: it is part of `before` and `after`, so it matches.
 
 ## Notes for real Debezium topics
 

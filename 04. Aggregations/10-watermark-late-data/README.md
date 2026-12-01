@@ -4,7 +4,7 @@
 
 [⬆ Examples home](../../README.md) | [04. Aggregations](../README.md)
 
-**Scenario**: hourly transaction count and amount per channel, as in [04-03](../03-tumbling-windows/README.md), but the events do not arrive in order. You see when Flink emits a window result, what happens to an event that arrives too late, and how to keep such events instead of losing them.
+**Scenario**: hourly transaction count and amount per channel, as in [04-03](../03-tumbling-windows/README.md), but the events do not arrive in order. It shows when Flink emits a window result, what happens to an event that arrives too late, and how to keep such events instead of losing them.
 
 ```
                  ┌─► 1-hour TUMBLE windows per channel ─► agg.ag10_hourly_volume
@@ -165,7 +165,7 @@ Each Kafka partition has its own watermark, and the source passes on the **small
 
 This was tested with the same job **without** the `SET 'table.exec.source.idle-timeout'` line: after batches 1 and 2, **no window was ever emitted**, and the Watermarks tab of `GlobalWindowAggregate` showed *No Watermark*. The job was `RUNNING` and showed no error.
 
-With `table.exec.source.idle-timeout = 10 s`, a partition that has received nothing for 10 seconds is marked **idle** and no longer counts. In production this happens more often than you might think:
+With `table.exec.source.idle-timeout = 10 s`, a partition that has received nothing for 10 seconds is marked **idle** and no longer counts. In production this is common:
 
 - The topic has more partitions than there are active keys, or one partition is simply quiet (e.g. at night).
 - The job's parallelism is higher than the number of partitions, so one source task has no partition at all.
@@ -179,7 +179,7 @@ The same can be set per table, with the Kafka table option `'scan.watermark.idle
 | Shorter (e.g. 5 seconds) | Results are emitted sooner, but more events count as late and are dropped |
 | Longer (e.g. 1 hour) | Fewer late events, but every window result waits that much longer, and more windows are kept in state |
 
-Look at how out of order your data really is: compare each event's `event_time` with the time it arrived in Kafka (the `timestamp` metadata column). The delay should cover almost all of them; catch the rest as in query (4).
+First measure how far out of order the real data is: compare each event's `event_time` with the time it arrived in Kafka (the `timestamp` metadata column). The delay should cover almost all of them; catch the rest as in query (4).
 
 If late events must change the result, a window is the wrong tool: a plain `GROUP BY channel, FLOOR(event_time TO HOUR)` ([04-01](../01-count-by-key/README.md) style) updates the result for every event, however late, but keeps state for every hour forever, so it needs a [state TTL](../09-state-ttl/README.md).
 

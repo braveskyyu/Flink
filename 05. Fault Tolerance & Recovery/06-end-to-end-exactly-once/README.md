@@ -4,7 +4,7 @@
 
 [⬆ Examples home](../../README.md) | [05. Fault Tolerance & Recovery](../README.md)
 
-**Scenario**: a job checks transactions and writes them, with a `large_txn` flag, to a Kafka topic for downstream systems (e.g. an alerting service). After a TaskManager crash, does a downstream system receive some transactions **twice**? The job writes the same output twice, once **at-least-once** and once **exactly-once**, so you can compare.
+**Scenario**: a job checks transactions and writes them, with a `large_txn` flag, to a Kafka topic for downstream systems (e.g. an alerting service). After a TaskManager crash, does a downstream system receive some transactions **twice**? The job writes the same output twice, once **at-least-once** and once **exactly-once**, for comparison.
 
 ```
                  ┌─► ft06.txn-checked-alo   at-least-once: duplicates after a failure
