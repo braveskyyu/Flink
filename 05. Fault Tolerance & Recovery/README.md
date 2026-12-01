@@ -4,7 +4,7 @@
 
 [⬆ Examples home](../README.md)
 
-What happens to a running Flink job when something goes wrong, and how it gets back to the right result: automatic restarts from checkpoints, restart strategies, savepoints for planned stops, and resuming after the JobManager itself is lost. All 4 cases use the same simple job (a running transaction count and total per account), so you can focus on what happens around it.
+What happens to a running Flink job when something goes wrong, and how it gets back to the right result: automatic restarts from checkpoints, restart strategies, savepoints for planned stops, resuming after the JobManager itself is lost, monitoring a job that falls behind, and end-to-end exactly-once output. Cases 1 to 5 use the same simple job (a running transaction count and total per account), so you can focus on what happens around it.
 
 ```
 sample data ─(kcat)─► Kafka topic ─► Flink SQL job (with state) ─► MongoDB (database ft)
@@ -12,7 +12,7 @@ sample data ─(kcat)─► Kafka topic ─► Flink SQL job (with state) ─►
                                           └─ checkpoints / savepoints ─► /tmp/flink-checkpoints, /tmp/flink-savepoints
 ```
 
-## The 4 cases
+## The 6 cases
 
 | # | Folder | What goes wrong | What you learn |
 |---|---|---|---|
@@ -20,6 +20,8 @@ sample data ─(kcat)─► Kafka topic ─► Flink SQL job (with state) ─►
 | 2 | [02-restart-strategy](02-restart-strategy/README.md) | One bad message makes the job fail again and again | Restart strategies, why restarts cannot fix bad data, a dead letter collection with `TRY_CAST` |
 | 3 | [03-savepoint-stop-resume](03-savepoint-stop-resume/README.md) | You need to stop the job (e.g. for an upgrade) | Stop with a savepoint and resume from it; why Kafka offsets alone are not enough |
 | 4 | [04-resume-from-checkpoint](04-resume-from-checkpoint/README.md) | The JobManager crashes and the job is gone | Retained checkpoints and resuming from one by hand |
+| 5 | [05-monitoring-troubleshooting](05-monitoring-troubleshooting/README.md) | The job is running but falls further and further behind | Consumer lag, backpressure, busy tasks, slow checkpoints; finding the bottleneck and fixing it |
+| 6 | [06-end-to-end-exactly-once](06-end-to-end-exactly-once/README.md) | Downstream systems receive some records twice after a crash | At-least-once vs exactly-once Kafka sinks, Kafka transactions, `read_committed` |
 
 ## Key ideas
 
@@ -46,7 +48,7 @@ The examples set these per job with `SET` at the top of `job.sql`; only the chec
 
 | Setting | Default | What it does | Used here |
 |---|---|---|---|
-| `execution.checkpointing.interval` | none (checkpointing **off**) | Take a checkpoint this often. Checkpoints are taken on schedule even when no new data arrives; they are only enabled when this is set. | `30s` (case 1), `10s` (cases 2–4) |
+| `execution.checkpointing.interval` | none (checkpointing **off**) | Take a checkpoint this often. Checkpoints are taken on schedule even when no new data arrives; they are only enabled when this is set. | `30s` (cases 1, 6), `10s` (cases 2–5) |
 | `execution.checkpointing.mode` | `EXACTLY_ONCE` | `EXACTLY_ONCE` or `AT_LEAST_ONCE`: whether the state may count a message twice after a recovery | default |
 | `execution.checkpointing.timeout` | `10 min` | A checkpoint that takes longer is discarded and counts as failed | default |
 | `execution.checkpointing.min-pause` | `0 ms` | Minimum time between the end of one checkpoint and the start of the next, so a slow checkpoint leaves time for processing | default |
@@ -101,9 +103,9 @@ With the settings above and a message that always fails (case 2), the job goes `
 
 | Setting | What it does | Used here |
 |---|---|---|
-| `properties.group.id` | Kafka consumer group. After each completed checkpoint, Flink commits the offsets it has read up to under this group. | `ft01` … `ft04` |
-| `scan.startup.mode` | Where a **fresh** job starts: `group-offsets` (default: the group's committed offsets), `earliest-offset`, `latest-offset`, `timestamp`, `specific-offsets` | `earliest-offset` (cases 1, 2), `group-offsets` (cases 3, 4) |
-| `properties.auto.offset.reset` | With `group-offsets`: where to start when the group has no committed offsets yet. `earliest` = from the first message. | `earliest` (cases 3, 4) |
+| `properties.group.id` | Kafka consumer group. After each completed checkpoint, Flink commits the offsets it has read up to under this group. | `ft01` … `ft06` |
+| `scan.startup.mode` | Where a **fresh** job starts: `group-offsets` (default: the group's committed offsets), `earliest-offset`, `latest-offset`, `timestamp`, `specific-offsets` | `earliest-offset` (cases 1, 2, 6), `group-offsets` (cases 3, 4, 5) |
+| `properties.auto.offset.reset` | With `group-offsets`: where to start when the group has no committed offsets yet. `earliest` = from the first message. | `earliest` (cases 3, 4, 5) |
 
 Check what a group has committed (`LAG` = messages not read yet):
 
@@ -127,7 +129,7 @@ The environment must be running; see [Installation](../README.md#installation) o
 
 **Checkpoint storage**: in `docker-compose.yml`, the JobManager and the TaskManager share a Docker volume mounted at `/tmp`, and `state.checkpoints.dir` is `file:///tmp/flink-checkpoints`. Both processes must see the same directory; in production this is HDFS, S3 or another shared file system.
 
-> ⚠️ Cases 1 and 4 stop the TaskManager or the JobManager. That also stops **every other job** running on the cluster. Cancel other jobs first.
+> ⚠️ Cases 1, 4 and 6 stop the TaskManager or the JobManager. That also stops **every other job** running on the cluster. Cancel other jobs first.
 
 ## Output: MongoDB database `ft`
 
@@ -137,6 +139,8 @@ The environment must be running; see [Installation](../README.md#installation) o
 | 02 | `ft02.txn` | `ft02_account_totals`, `ft02_account_totals_fixed`, `ft02_bad_txn` |
 | 03 | `ft03.txn` | `ft03_account_totals` |
 | 04 | `ft04.txn` | `ft04_account_totals` |
+| 05 | `ft05.txn` | `ft05_account_totals` |
+| 06 | `ft06.txn`; output topics `ft06.txn-checked-alo`, `ft06.txn-checked-eo` | none (the output goes to Kafka) |
 
 Every collection has one document per account; the account number is the document `_id`.
 
@@ -161,11 +165,13 @@ Stop the job, then delete the case's topic and collections (replace `ft01` with 
 docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic ft01.txn --if-exists
 ```
 
+Case 6 also has two output topics, `ft06.txn-checked-alo` and `ft06.txn-checked-eo`: delete them the same way. In case 5, also cancel the generator job `ft05-generator` before deleting `ft05.txn`.
+
 ```powershell
 'db.getSiblingDB("ft").getCollectionNames().filter(n => n.startsWith("ft01")).forEach(n => db.getSiblingDB("ft")[n].drop())' | docker exec -i mongo mongosh --quiet
 ```
 
-Cases 3 and 4 commit Kafka offsets for their consumer group; delete the group too so the job starts from the beginning:
+Cases 3, 4 and 5 commit Kafka offsets for their consumer group; delete the group too so the job starts from the beginning:
 
 ```powershell
 docker exec broker /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --delete --group ft03

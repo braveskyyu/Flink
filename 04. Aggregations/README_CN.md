@@ -4,13 +4,13 @@
 
 [⬆ 返回首页](../README_CN.md)
 
-用 Flink SQL 在事件流上做有状态的聚合：持续更新的计数、最小 / 最大值、三种时间窗口、OVER 聚合、Top-N 排名和状态 TTL。9 个 case 都使用银行场景的数据。
+用 Flink SQL 在事件流上做有状态的聚合：持续更新的计数、最小 / 最大值、三种时间窗口、OVER 聚合、Top-N 排名、状态 TTL，以及 watermark 和迟到数据。10 个 case 都使用银行场景的数据。
 
 ```
 测试数据 ─(kcat)─► Kafka topic ─► Flink SQL 作业 ─► MongoDB（数据库 agg）
 ```
 
-## 9 个 case
+## 10 个 case
 
 | # | 文件夹 | 学什么 | 银行场景 | 关键 SQL |
 |---|---|---|---|---|
@@ -23,6 +23,7 @@
 | 7 | [07-top-n](07-top-n/README_CN.md) | Top-N | 总消费额前 3 名的商户 | `ROW_NUMBER() ... <= 3` |
 | 8 | [08-top-n-per-window](08-top-n-per-window/README_CN.md) | 窗口内 Top-N | 每小时消费额前 2 名的商户 | `TUMBLE` + `ROW_NUMBER` |
 | 9 | [09-state-ttl](09-state-ttl/README_CN.md) | 状态 TTL | 一段时间没有交易的账户，让 Flink 忘掉它的状态，以及这样做的代价 | `STATE_TTL` hint / `table.exec.state.ttl` |
+| 10 | [10-watermark-late-data](10-watermark-late-data/README_CN.md) | Watermark 和迟到数据 | 按渠道统计每小时交易量，数据有乱序和迟到 | `WATERMARK`、`CURRENT_WATERMARK`、`table.exec.source.idle-timeout` |
 
 ## 开始之前
 
@@ -30,7 +31,7 @@
 
 ## 两种结果
 
-| | 持续更新的结果（1、2、7） | 窗口结果（3、4、5、8） |
+| | 持续更新的结果（1、2、7、9） | 窗口结果（3、4、5、8、10） |
 |---|---|---|
 | 什么时候输出 | 每当一条输入改变了结果 | 每个窗口输出一次，在 watermark 超过窗口结束时间时 |
 | 之后还会变吗 | 会，原地更新 | 不会，是最终结果 |
@@ -51,6 +52,8 @@
 | 06 | `ag06_txn_velocity` | `txn_id` |
 | 07 | `ag07_top_merchants` | `merchant_rank` |
 | 08 | `ag08_hourly_top_merchants` | `(window_start, merchant_rank)` |
+| 09 | `ag09_txn_count`、`ag09_txn_count_ttl` | `acct_no` |
+| 10 | `ag10_hourly_volume`、`ag10_late_txn` | `(channel, window_start)`、`txn_id` |
 
 窗口时间是 `TIMESTAMP(3)`，在 MongoDB 里显示成 `ISODate('...Z')`，数值就是本地时间，没有换算。
 
@@ -76,7 +79,7 @@ docker compose run --rm sql-client bin/sql-client.sh -f "/examples/04. Aggregati
 
 ## 用到事件时间的 case（3、4、5、6、8）要先建 1 个分区的 topic
 
-case README 里有对应的命令。每个数据文件的最后还有一条时间更晚的“推进”事件，它唯一的作用是把 watermark 往前推，让前面的窗口关闭（case 3、4、5、8），或者让前面的事件被处理（case 6）。这条推进事件自己永远不会被处理，因为后面没有更晚的事件把 watermark 推过它。
+case README 里有对应的命令。（case 10 故意用 2 个分区，用来说明空分区对 watermark 的影响。）每个数据文件的最后还有一条时间更晚的“推进”事件，它唯一的作用是把 watermark 往前推，让前面的窗口关闭（case 3、4、5、8），或者让前面的事件被处理（case 6）。这条推进事件自己永远不会被处理，因为后面没有更晚的事件把 watermark 推过它。
 
 ## 重新跑一遍（清空数据）
 

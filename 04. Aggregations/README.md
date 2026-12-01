@@ -4,13 +4,13 @@
 
 [⬆ Examples home](../README.md)
 
-Stateful aggregations on event streams with Flink SQL: running counts, min / max, three kinds of time windows, OVER aggregations, Top-N rankings and state TTL. All 9 cases use banking-style sample data.
+Stateful aggregations on event streams with Flink SQL: running counts, min / max, three kinds of time windows, OVER aggregations, Top-N rankings, state TTL, and watermarks with late data. All 10 cases use banking-style sample data.
 
 ```
 sample data ─(kcat)─► Kafka topic ─► Flink SQL job ─► MongoDB (database agg)
 ```
 
-## The 9 cases
+## The 10 cases
 
 | # | Folder | Topic | Banking scenario | Key SQL |
 |---|---|---|---|---|
@@ -23,6 +23,7 @@ sample data ─(kcat)─► Kafka topic ─► Flink SQL job ─► MongoDB (dat
 | 7 | [07-top-n](07-top-n/README.md) | Top-N | Top 3 merchants by total spend | `ROW_NUMBER() ... <= 3` |
 | 8 | [08-top-n-per-window](08-top-n-per-window/README.md) | Top-N per window | Top 2 merchants in each hour | `TUMBLE` + `ROW_NUMBER` |
 | 9 | [09-state-ttl](09-state-ttl/README.md) | State TTL | Forget accounts with no transaction for a while, and what that costs | `STATE_TTL` hint / `table.exec.state.ttl` |
+| 10 | [10-watermark-late-data](10-watermark-late-data/README.md) | Watermarks and late data | Hourly volume per channel with out-of-order and late transactions | `WATERMARK`, `CURRENT_WATERMARK`, `table.exec.source.idle-timeout` |
 
 ## Before you start
 
@@ -30,7 +31,7 @@ The environment must be running; see [Installation](../README.md#installation) o
 
 ## Two kinds of results
 
-| | Updating results (1, 2, 7) | Window results (3, 4, 5, 8) |
+| | Updating results (1, 2, 7, 9) | Window results (3, 4, 5, 8, 10) |
 |---|---|---|
 | When rows are emitted | Every time an input row changes the result | Once per window, when the watermark passes the window end |
 | Can a result change later? | Yes, it is updated in place | No, it is final |
@@ -51,6 +52,8 @@ Because results change or arrive per key and window, every sink has a primary ke
 | 06 | `ag06_txn_velocity` | `txn_id` |
 | 07 | `ag07_top_merchants` | `merchant_rank` |
 | 08 | `ag08_hourly_top_merchants` | `(window_start, merchant_rank)` |
+| 09 | `ag09_txn_count`, `ag09_txn_count_ttl` | `acct_no` |
+| 10 | `ag10_hourly_volume`, `ag10_late_txn` | `(channel, window_start)`, `txn_id` |
 
 Window times are `TIMESTAMP(3)` and appear in MongoDB as `ISODate('...Z')`; the value is the local time unchanged.
 
@@ -76,7 +79,7 @@ docker compose run --rm sql-client bin/sql-client.sh -f "/examples/04. Aggregati
 
 ## Cases that use event time (3, 4, 5, 6, 8) need a 1-partition input topic
 
-The case README includes the command. Each data file also ends with one later "tick" event whose only purpose is to move the watermark forward, so the earlier windows close (cases 3, 4, 5, 8) or the earlier events get processed (case 6). The tick event itself is never processed, because no later event moves the watermark past it.
+The case README includes the command. (Case 10 uses 2 partitions on purpose, to show what an empty partition does to the watermark.) Each data file also ends with one later "tick" event whose only purpose is to move the watermark forward, so the earlier windows close (cases 3, 4, 5, 8) or the earlier events get processed (case 6). The tick event itself is never processed, because no later event moves the watermark past it.
 
 ## Running a case again (clean slate)
 

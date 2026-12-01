@@ -1,0 +1,3 @@
+{"txn_id":"W07","channel":"ATM","amount":500.00,"event_time":"2026-12-01 10:45:00"}
+{"txn_id":"W08","channel":"ONLINE","amount":40.00,"event_time":"2026-12-01 11:30:00"}
+{"txn_id":"W09","channel":"ATM","amount":70.00,"event_time":"2026-12-01 12:10:00"}

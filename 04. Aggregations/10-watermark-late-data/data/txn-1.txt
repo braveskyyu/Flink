@@ -1,0 +1,5 @@
+{"txn_id":"W01","channel":"ATM","amount":100.00,"event_time":"2026-12-01 10:05:00"}
+{"txn_id":"W02","channel":"ONLINE","amount":200.00,"event_time":"2026-12-01 10:20:00"}
+{"txn_id":"W03","channel":"ATM","amount":300.00,"event_time":"2026-12-01 10:50:00"}
+{"txn_id":"W04","channel":"ATM","amount":50.00,"event_time":"2026-12-01 11:02:00"}
+{"txn_id":"W05","channel":"ONLINE","amount":150.00,"event_time":"2026-12-01 10:58:00"}

@@ -180,8 +180,8 @@ docker compose down -v
 | [01 – Kafka to MongoDB](01.%20Kafka%20to%20MongoDB/README_CN.md) | 最基本的链路、顺序与去重，以及 CDC，见下表 |
 | [02 – Routing & Filtering](02.%20Routing%20%26%20Filtering/README_CN.md) | 7 种路由与过滤模式，见下表 |
 | [03 – Manipulating & Enriching](03.%20Manipulating%20%26%20Enriching/README_CN.md) | 6 种流的加工方式，见下表 |
-| [04 – Aggregations](04.%20Aggregations/README_CN.md) | 8 种聚合方式和状态 TTL，见下表 |
-| [05 – Fault Tolerance & Recovery](05.%20Fault%20Tolerance%20%26%20Recovery/README_CN.md) | Checkpoint、重启策略、savepoint 与故障恢复，见下表 |
+| [04 – Aggregations](04.%20Aggregations/README_CN.md) | 8 种聚合方式、状态 TTL、watermark 和迟到数据，见下表 |
+| [05 – Fault Tolerance & Recovery](05.%20Fault%20Tolerance%20%26%20Recovery/README_CN.md) | Checkpoint、重启策略、savepoint、故障恢复、监控，以及端到端 exactly-once，见下表 |
 
 **01 – Kafka to MongoDB** 包含：
 
@@ -227,6 +227,7 @@ docker compose down -v
 | [07 – Top-N](04.%20Aggregations/07-top-n/README_CN.md) | 持续更新的排名 |
 | [08 – 窗口内 Top-N](04.%20Aggregations/08-top-n-per-window/README_CN.md) | 每个时间窗口内的排名 |
 | [09 – 状态 TTL](04.%20Aggregations/09-state-ttl/README_CN.md) | 让 Flink 忘掉不再更新的 key，以及这样做的代价 |
+| [10 – Watermark 和迟到数据](04.%20Aggregations/10-watermark-late-data/README_CN.md) | 窗口结果什么时候输出，用 `CURRENT_WATERMARK` 捕获迟到事件，空闲的 Kafka 分区 |
 
 **05 – Fault Tolerance & Recovery** 包含：
 
@@ -236,6 +237,8 @@ docker compose down -v
 | [02 – 重启策略](05.%20Fault%20Tolerance%20%26%20Recovery/02-restart-strategy/README_CN.md) | 毒消息、重启策略，以及用 `TRY_CAST` 做死信集合 |
 | [03 – Savepoint：停止与恢复](05.%20Fault%20Tolerance%20%26%20Recovery/03-savepoint-stop-resume/README_CN.md) | 主动停止作业，再带着状态恢复 |
 | [04 – 从 checkpoint 恢复](05.%20Fault%20Tolerance%20%26%20Recovery/04-resume-from-checkpoint/README_CN.md) | 没有 HA 时 JobManager 崩溃：手动从保留的 checkpoint 恢复 |
+| [05 – 监控和排查](05.%20Fault%20Tolerance%20%26%20Recovery/05-monitoring-troubleshooting/README_CN.md) | 作业越来越落后：consumer lag、反压、变慢的 checkpoint，找到并修复瓶颈 |
+| [06 – 端到端 exactly-once](05.%20Fault%20Tolerance%20%26%20Recovery/06-end-to-end-exactly-once/README_CN.md) | 崩溃后 at-least-once 和 exactly-once 的 Kafka 输出对比；Kafka 事务和 `read_committed` |
 
 ## 目录结构
 
@@ -251,7 +254,7 @@ examples/
 └── 05. Fault Tolerance & Recovery/
 ```
 
-每个示例文件夹里有 `job.sql`（Flink SQL 作业）、`data/`（测试消息）和它的 README。UDF 的 case（03-06）还有一个 `udf/` 文件夹，里面是 Java 源码和用来编译 jar 的 Dockerfile。
+每个示例文件夹里有 `job.sql`（Flink SQL 作业）、`data/`（测试消息）和它的 README。UDF 的 case（03-06）还有一个 `udf/` 文件夹，里面是 Java 源码和用来编译 jar 的 Dockerfile。监控的 case（05-05）没有 `data/` 文件夹：它的测试数据来自 `generate.sql`，一个持续生成交易的 Flink 作业。
 
 ## 每个示例的运行方式
 

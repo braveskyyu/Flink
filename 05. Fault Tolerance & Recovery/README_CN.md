@@ -4,7 +4,7 @@
 
 [⬆ 返回首页](../README_CN.md)
 
-运行中的 Flink 作业出了问题会怎样，又是怎样恢复到正确结果的。本节包括：从 checkpoint 自动重启、重启策略、计划停机时用 savepoint，以及 JobManager 本身挂掉后怎么恢复。4 个 case 用的都是同一个简单作业（按账户持续统计交易笔数和总额），这样可以把注意力放在作业周围发生的事情上。
+运行中的 Flink 作业出了问题会怎样，又是怎样恢复到正确结果的。本节包括：从 checkpoint 自动重启、重启策略、计划停机时用 savepoint、JobManager 本身挂掉后怎么恢复、监控一个越来越落后的作业，以及端到端的 exactly-once 输出。case 1 到 5 用的都是同一个简单作业（按账户持续统计交易笔数和总额），这样可以把注意力放在作业周围发生的事情上。
 
 ```
 测试数据 ─(kcat)─► Kafka topic ─► Flink SQL 作业（有状态）─► MongoDB（数据库 ft）
@@ -12,7 +12,7 @@
                                        └─ checkpoint / savepoint ─► /tmp/flink-checkpoints、/tmp/flink-savepoints
 ```
 
-## 4 个 case
+## 6 个 case
 
 | # | 文件夹 | 出了什么问题 | 学什么 |
 |---|---|---|---|
@@ -20,6 +20,8 @@
 | 2 | [02-restart-strategy](02-restart-strategy/README_CN.md) | 一条坏消息让作业反复失败 | 重启策略、为什么重启解决不了坏数据、用 `TRY_CAST` 做死信集合 |
 | 3 | [03-savepoint-stop-resume](03-savepoint-stop-resume/README_CN.md) | 需要停掉作业（比如升级） | 带 savepoint 停止并从它恢复；为什么只有 Kafka offset 不够 |
 | 4 | [04-resume-from-checkpoint](04-resume-from-checkpoint/README_CN.md) | JobManager 崩溃，作业没了 | 保留的 checkpoint，以及手动从它恢复 |
+| 5 | [05-monitoring-troubleshooting](05-monitoring-troubleshooting/README_CN.md) | 作业在运行，但越来越落后 | Consumer lag、反压、busy 的 task、变慢的 checkpoint；找到瓶颈并修复 |
+| 6 | [06-end-to-end-exactly-once](06-end-to-end-exactly-once/README_CN.md) | 崩溃后下游系统收到了重复的记录 | At-least-once 和 exactly-once 的 Kafka sink、Kafka 事务、`read_committed` |
 
 ## 核心概念
 
@@ -46,7 +48,7 @@
 
 | 参数 | 默认值 | 作用 | 本节用到 |
 |---|---|---|---|
-| `execution.checkpointing.interval` | 无（checkpoint **关闭**） | 每隔多久做一次 checkpoint。即使没有新数据，也会按时触发；只有设置了这个参数才会开启 checkpoint。 | `30s`（case 1），`10s`（case 2–4） |
+| `execution.checkpointing.interval` | 无（checkpoint **关闭**） | 每隔多久做一次 checkpoint。即使没有新数据，也会按时触发；只有设置了这个参数才会开启 checkpoint。 | `30s`（case 1、6），`10s`（case 2–5） |
 | `execution.checkpointing.mode` | `EXACTLY_ONCE` | `EXACTLY_ONCE` 或 `AT_LEAST_ONCE`：恢复后状态里会不会把同一条消息算两次 | 默认 |
 | `execution.checkpointing.timeout` | `10 min` | 超过这个时间还没完成的 checkpoint 会被丢弃，算作失败 | 默认 |
 | `execution.checkpointing.min-pause` | `0 ms` | 上一次 checkpoint 结束到下一次开始之间至少间隔多久，让慢的 checkpoint 之间留出处理数据的时间 | 默认 |
@@ -101,9 +103,9 @@ docker compose logs jobmanager | Select-String "switched from state"
 
 | 参数 | 作用 | 本节用到 |
 |---|---|---|
-| `properties.group.id` | Kafka consumer group。每次 checkpoint 完成后，Flink 把读到的 offset 提交到这个 group 下。 | `ft01` … `ft04` |
-| `scan.startup.mode` | **全新启动**的作业从哪里读：`group-offsets`（默认：这个 group 已提交的 offset）、`earliest-offset`、`latest-offset`、`timestamp`、`specific-offsets` | `earliest-offset`（case 1、2），`group-offsets`（case 3、4） |
-| `properties.auto.offset.reset` | 配合 `group-offsets`：group 还没有提交过 offset 时从哪里开始。`earliest` = 从第一条消息开始。 | `earliest`（case 3、4） |
+| `properties.group.id` | Kafka consumer group。每次 checkpoint 完成后，Flink 把读到的 offset 提交到这个 group 下。 | `ft01` … `ft06` |
+| `scan.startup.mode` | **全新启动**的作业从哪里读：`group-offsets`（默认：这个 group 已提交的 offset）、`earliest-offset`、`latest-offset`、`timestamp`、`specific-offsets` | `earliest-offset`（case 1、2、6），`group-offsets`（case 3、4、5） |
+| `properties.auto.offset.reset` | 配合 `group-offsets`：group 还没有提交过 offset 时从哪里开始。`earliest` = 从第一条消息开始。 | `earliest`（case 3、4、5） |
 
 查看一个 group 提交到了哪里（`LAG` = 还没读的消息数）：
 
@@ -127,7 +129,7 @@ docker exec broker /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server lo
 
 **Checkpoint 存在哪里**：`docker-compose.yml` 里，JobManager 和 TaskManager 共用一个挂载在 `/tmp` 的 Docker volume，`state.checkpoints.dir` 是 `file:///tmp/flink-checkpoints`。两个进程必须能看到同一个目录；生产环境里一般是 HDFS、S3 或其他共享文件系统。
 
-> ⚠️ Case 1 和 4 会停掉 TaskManager 或 JobManager，集群上**其他所有作业**也会一起停掉。请先取消其他作业。
+> ⚠️ case 1、4、6 会停掉 TaskManager 或 JobManager，集群上**其他所有作业**也会一起停掉。请先取消其他作业。
 
 ## 输出：MongoDB 数据库 `ft`
 
@@ -137,6 +139,8 @@ docker exec broker /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server lo
 | 02 | `ft02.txn` | `ft02_account_totals`、`ft02_account_totals_fixed`、`ft02_bad_txn` |
 | 03 | `ft03.txn` | `ft03_account_totals` |
 | 04 | `ft04.txn` | `ft04_account_totals` |
+| 05 | `ft05.txn` | `ft05_account_totals` |
+| 06 | `ft06.txn`；输出 topic `ft06.txn-checked-alo`、`ft06.txn-checked-eo` | 无（输出写到 Kafka） |
 
 每个集合里每个账户一个文档，账号就是文档的 `_id`。
 
@@ -161,11 +165,13 @@ docker compose exec jobmanager ./bin/flink list -r
 docker exec broker /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic ft01.txn --if-exists
 ```
 
+case 6 还有两个输出 topic：`ft06.txn-checked-alo` 和 `ft06.txn-checked-eo`，用同样的方法删除。case 5 在删除 `ft05.txn` 之前，还要先取消生成器作业 `ft05-generator`。
+
 ```powershell
 'db.getSiblingDB("ft").getCollectionNames().filter(n => n.startsWith("ft01")).forEach(n => db.getSiblingDB("ft")[n].drop())' | docker exec -i mongo mongosh --quiet
 ```
 
-Case 3 和 4 会为它们的 consumer group 提交 Kafka offset，也要删掉这个 group，作业才会从头开始读：
+case 3、4、5 会为它们的 consumer group 提交 Kafka offset，也要删掉这个 group，作业才会从头开始读：
 
 ```powershell
 docker exec broker /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --delete --group ft03

@@ -180,8 +180,8 @@ docker compose down -v
 | [01 – Kafka to MongoDB](01.%20Kafka%20to%20MongoDB/README.md) | The basic pipeline, ordering and deduplication, and CDC, listed below |
 | [02 – Routing & Filtering](02.%20Routing%20%26%20Filtering/README.md) | Seven routing and filtering patterns, listed below |
 | [03 – Manipulating & Enriching](03.%20Manipulating%20%26%20Enriching/README.md) | Six transformation patterns, listed below |
-| [04 – Aggregations](04.%20Aggregations/README.md) | Eight aggregation patterns and state TTL, listed below |
-| [05 – Fault Tolerance & Recovery](05.%20Fault%20Tolerance%20%26%20Recovery/README.md) | Checkpoints, restart strategies, savepoints and recovery, listed below |
+| [04 – Aggregations](04.%20Aggregations/README.md) | Eight aggregation patterns, state TTL, and watermarks with late data, listed below |
+| [05 – Fault Tolerance & Recovery](05.%20Fault%20Tolerance%20%26%20Recovery/README.md) | Checkpoints, restart strategies, savepoints, recovery, monitoring, and end-to-end exactly-once, listed below |
 
 **01 – Kafka to MongoDB** contains:
 
@@ -227,6 +227,7 @@ docker compose down -v
 | [07 – Top-N](04.%20Aggregations/07-top-n/README.md) | A continuously updated ranking |
 | [08 – Top-N per window](04.%20Aggregations/08-top-n-per-window/README.md) | A ranking per time window |
 | [09 – State TTL](04.%20Aggregations/09-state-ttl/README.md) | Letting Flink forget keys that are no longer updated, and what that costs |
+| [10 – Watermarks and late data](04.%20Aggregations/10-watermark-late-data/README.md) | When window results are emitted, catching late events with `CURRENT_WATERMARK`, idle Kafka partitions |
 
 **05 – Fault Tolerance & Recovery** contains:
 
@@ -236,6 +237,8 @@ docker compose down -v
 | [02 – Restart strategy](05.%20Fault%20Tolerance%20%26%20Recovery/02-restart-strategy/README.md) | A poison message, restart strategies, and a dead letter collection with `TRY_CAST` |
 | [03 – Savepoint: stop and resume](05.%20Fault%20Tolerance%20%26%20Recovery/03-savepoint-stop-resume/README.md) | Stopping a job on purpose and resuming it with its state |
 | [04 – Resume from a checkpoint](05.%20Fault%20Tolerance%20%26%20Recovery/04-resume-from-checkpoint/README.md) | A JobManager crash without HA: resuming from a retained checkpoint by hand |
+| [05 – Monitoring and troubleshooting](05.%20Fault%20Tolerance%20%26%20Recovery/05-monitoring-troubleshooting/README.md) | A job that falls behind: consumer lag, backpressure, slow checkpoints, finding and fixing the bottleneck |
+| [06 – End-to-end exactly-once](05.%20Fault%20Tolerance%20%26%20Recovery/06-end-to-end-exactly-once/README.md) | At-least-once vs exactly-once Kafka output after a crash; Kafka transactions and `read_committed` |
 
 ## Project layout
 
@@ -251,7 +254,7 @@ examples/
 └── 05. Fault Tolerance & Recovery/
 ```
 
-Each example folder contains `job.sql` (the Flink SQL job), `data/` (test messages) and its README. The UDF case (03-06) also has a `udf/` folder with the Java source and a Dockerfile that builds the jar.
+Each example folder contains `job.sql` (the Flink SQL job), `data/` (test messages) and its README. The UDF case (03-06) also has a `udf/` folder with the Java source and a Dockerfile that builds the jar. The monitoring case (05-05) has no `data/` folder: its test data comes from `generate.sql`, a Flink job that generates transactions continuously.
 
 ## How every example runs
 

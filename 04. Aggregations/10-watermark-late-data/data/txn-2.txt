@@ -1,0 +1,1 @@
+{"txn_id":"W06","channel":"ONLINE","amount":80.00,"event_time":"2026-12-01 11:20:00"}
