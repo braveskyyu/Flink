@@ -181,7 +181,7 @@ docker compose down -v
 | [02 – Routing & Filtering](02.%20Routing%20%26%20Filtering/README.md) | Seven routing and filtering patterns, listed below |
 | [03 – Manipulating & Enriching](03.%20Manipulating%20%26%20Enriching/README.md) | Six transformation patterns, listed below |
 | [04 – Aggregations](04.%20Aggregations/README.md) | Eight aggregation patterns, state TTL, and watermarks with late data, listed below |
-| [05 – Fault Tolerance & Recovery](05.%20Fault%20Tolerance%20%26%20Recovery/README.md) | Checkpoints, restart strategies, savepoints, recovery, monitoring, and end-to-end exactly-once, listed below |
+| [05 – Fault Tolerance & Recovery](05.%20Fault%20Tolerance%20%26%20Recovery/README.md) | Checkpoints, restart strategies, savepoints, recovery, monitoring, end-to-end exactly-once, and idempotent writes, listed below |
 
 **01 – Kafka to MongoDB** contains:
 
@@ -239,6 +239,7 @@ docker compose down -v
 | [04 – Resume from a checkpoint](05.%20Fault%20Tolerance%20%26%20Recovery/04-resume-from-checkpoint/README.md) | A JobManager crash without HA: resuming from a retained checkpoint by hand |
 | [05 – Monitoring and troubleshooting](05.%20Fault%20Tolerance%20%26%20Recovery/05-monitoring-troubleshooting/README.md) | A job that falls behind: consumer lag, backpressure, slow checkpoints, finding and fixing the bottleneck |
 | [06 – End-to-end exactly-once](05.%20Fault%20Tolerance%20%26%20Recovery/06-end-to-end-exactly-once/README.md) | At-least-once vs exactly-once Kafka output after a crash; Kafka transactions and `read_committed` |
+| [07 – Idempotent writes](05.%20Fault%20Tolerance%20%26%20Recovery/07-idempotent-writes/README.md) | Rows written again after a crash: no primary key vs a key from the data vs a generated key |
 
 ## Project layout
 

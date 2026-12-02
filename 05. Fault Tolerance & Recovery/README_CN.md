@@ -4,7 +4,7 @@
 
 [⬆ 返回首页](../README_CN.md)
 
-运行中的 Flink 作业出了问题会怎样，又是怎样恢复到正确结果的。本节包括：从 checkpoint 自动重启、重启策略、计划停机时用 savepoint、JobManager 本身挂掉后怎么恢复、监控一个越来越落后的作业，以及端到端的 exactly-once 输出。case 1 到 5 用的都是同一个简单作业（按账户持续统计交易笔数和总额），这样可以把注意力放在作业周围发生的事情上。
+运行中的 Flink 作业出了问题会怎样，又是怎样恢复到正确结果的。本节包括：从 checkpoint 自动重启、重启策略、计划停机时用 savepoint、JobManager 本身挂掉后怎么恢复、监控一个越来越落后的作业、端到端的 exactly-once 输出，以及幂等写入。case 1 到 5 用的都是同一个简单作业（按账户持续统计交易笔数和总额），这样可以把注意力放在作业周围发生的事情上。
 
 ```
 测试数据 ─(kcat)─► Kafka topic ─► Flink SQL 作业（有状态）─► MongoDB（数据库 ft）
@@ -12,7 +12,7 @@
                                        └─ checkpoint / savepoint ─► /tmp/flink-checkpoints、/tmp/flink-savepoints
 ```
 
-## 6 个 case
+## 7 个 case
 
 | # | 文件夹 | 出了什么问题 | 学什么 |
 |---|---|---|---|
@@ -22,6 +22,7 @@
 | 4 | [04-resume-from-checkpoint](04-resume-from-checkpoint/README_CN.md) | JobManager 崩溃，作业没了 | 保留的 checkpoint，以及手动从它恢复 |
 | 5 | [05-monitoring-troubleshooting](05-monitoring-troubleshooting/README_CN.md) | 作业在运行，但越来越落后 | Consumer lag、反压、busy 的 task、变慢的 checkpoint；找到瓶颈并修复 |
 | 6 | [06-end-to-end-exactly-once](06-end-to-end-exactly-once/README_CN.md) | 崩溃后下游系统收到了重复的记录 | At-least-once 和 exactly-once 的 Kafka sink、Kafka 事务、`read_committed` |
+| 7 | [07-idempotent-writes](07-idempotent-writes/README_CN.md) | 崩溃后重新写入的行在 MongoDB 里产生重复 | 幂等写入：为什么由 sink 的 key 决定，哪些 key 可行 |
 
 ## 核心概念
 
@@ -38,7 +39,7 @@
 
 故障后，Flink 会把 Kafka offset **和**状态一起退回到同一个 checkpoint，然后重新读取这个 checkpoint 之后的消息。所以状态里每条消息都只算一次。
 
-写到 MongoDB 的结果取决于 sink：MongoDB sink 是 **at least once**（至少一次），重启后部分结果会被再写一遍。这里所有作业写入时都带主键（upsert），同样的结果写两次只是用相同的值覆盖同一个文档，最终结果是对的。如果 sink 只追加数据（没有主键），就可能出现重复。
+写到 MongoDB 的结果取决于 sink：MongoDB sink 是 **at least once**（至少一次），重启后部分结果会被再写一遍。case 1 到 5 的作业写入时都带主键（upsert），同样的结果写两次只是用相同的值覆盖同一个文档，最终结果是对的（写入是**幂等**的）。如果 sink 没有主键，或者主键在同一行再处理时会变，就会出现重复：[case 7](07-idempotent-writes/README_CN.md) 演示了这两种情况。
 
 ## 参数说明
 
@@ -48,7 +49,7 @@
 
 | 参数 | 默认值 | 作用 | 本节用到 |
 |---|---|---|---|
-| `execution.checkpointing.interval` | 无（checkpoint **关闭**） | 每隔多久做一次 checkpoint。即使没有新数据，也会按时触发；只有设置了这个参数才会开启 checkpoint。 | `30s`（case 1、6），`10s`（case 2–5） |
+| `execution.checkpointing.interval` | 无（checkpoint **关闭**） | 每隔多久做一次 checkpoint。即使没有新数据，也会按时触发；只有设置了这个参数才会开启 checkpoint。 | `30s`（case 1、6、7），`10s`（case 2–5） |
 | `execution.checkpointing.mode` | `EXACTLY_ONCE` | `EXACTLY_ONCE` 或 `AT_LEAST_ONCE`：恢复后状态里会不会把同一条消息算两次 | 默认 |
 | `execution.checkpointing.timeout` | `10 min` | 超过这个时间还没完成的 checkpoint 会被丢弃，算作失败 | 默认 |
 | `execution.checkpointing.min-pause` | `0 ms` | 上一次 checkpoint 结束到下一次开始之间至少间隔多久，让慢的 checkpoint 之间留出处理数据的时间 | 默认 |
@@ -103,8 +104,8 @@ docker compose logs jobmanager | Select-String "switched from state"
 
 | 参数 | 作用 | 本节用到 |
 |---|---|---|
-| `properties.group.id` | Kafka consumer group。每次 checkpoint 完成后，Flink 把读到的 offset 提交到这个 group 下。 | `ft01` … `ft06` |
-| `scan.startup.mode` | **全新启动**的作业从哪里读：`group-offsets`（默认：这个 group 已提交的 offset）、`earliest-offset`、`latest-offset`、`timestamp`、`specific-offsets` | `earliest-offset`（case 1、2、6），`group-offsets`（case 3、4、5） |
+| `properties.group.id` | Kafka consumer group。每次 checkpoint 完成后，Flink 把读到的 offset 提交到这个 group 下。 | `ft01` … `ft07` |
+| `scan.startup.mode` | **全新启动**的作业从哪里读：`group-offsets`（默认：这个 group 已提交的 offset）、`earliest-offset`、`latest-offset`、`timestamp`、`specific-offsets` | `earliest-offset`（case 1、2、6、7），`group-offsets`（case 3、4、5） |
 | `properties.auto.offset.reset` | 配合 `group-offsets`：group 还没有提交过 offset 时从哪里开始。`earliest` = 从第一条消息开始。 | `earliest`（case 3、4、5） |
 
 查看一个 group 提交到了哪里（`LAG` = 还没读的消息数）：
@@ -129,7 +130,7 @@ docker exec broker /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server lo
 
 **Checkpoint 存在哪里**：`docker-compose.yml` 里，JobManager 和 TaskManager 共用一个挂载在 `/tmp` 的 Docker volume，`state.checkpoints.dir` 是 `file:///tmp/flink-checkpoints`。两个进程必须能看到同一个目录；生产环境里一般是 HDFS、S3 或其他共享文件系统。
 
-> ⚠️ case 1、4、6 会停掉 TaskManager 或 JobManager，集群上**其他所有作业**也会一起停掉。请先取消其他作业。
+> ⚠️ case 1、4、6、7 会停掉 TaskManager 或 JobManager，集群上**其他所有作业**也会一起停掉。请先取消其他作业。
 
 ## 输出：MongoDB 数据库 `ft`
 
@@ -141,6 +142,7 @@ docker exec broker /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server lo
 | 04 | `ft04.txn` | `ft04_account_totals` |
 | 05 | `ft05.txn` | `ft05_account_totals` |
 | 06 | `ft06.txn`；输出 topic `ft06.txn-checked-alo`、`ft06.txn-checked-eo` | 无（输出写到 Kafka） |
+| 07 | `ft07.txn` | `ft07_txn_append`、`ft07_txn_upsert`、`ft07_txn_uuid_key` |
 
 每个集合里每个账户一个文档，账号就是文档的 `_id`。
 

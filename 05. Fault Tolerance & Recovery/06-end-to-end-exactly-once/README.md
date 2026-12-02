@@ -28,7 +28,7 @@ Checkpoints ([05-01](../01-checkpoint-auto-restart/README.md)) make the **state*
 |---|---|---|
 | Kafka, `'sink.delivery-guarantee' = 'at-least-once'` | At least once | Records since the last checkpoint appear **twice** |
 | Kafka, `'sink.delivery-guarantee' = 'exactly-once'` | Exactly once | Each record appears once, for consumers that read with `read_committed` |
-| MongoDB with a primary key (all the other examples) | At least once (the connector does not support exactly-once) | Writing the same document again overwrites it with the same value: the **result** is correct (idempotent writes) |
+| MongoDB with a primary key (all the other examples; see [05-07](../07-idempotent-writes/README.md)) | At least once (the connector does not support exactly-once) | Writing the same document again overwrites it with the same value: the **result** is correct (idempotent writes) |
 | MongoDB without a primary key (append) | At least once | Duplicate documents |
 
 ## How the exactly-once Kafka sink works

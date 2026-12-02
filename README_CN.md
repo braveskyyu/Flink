@@ -181,7 +181,7 @@ docker compose down -v
 | [02 – Routing & Filtering](02.%20Routing%20%26%20Filtering/README_CN.md) | 7 种路由与过滤模式，见下表 |
 | [03 – Manipulating & Enriching](03.%20Manipulating%20%26%20Enriching/README_CN.md) | 6 种流的加工方式，见下表 |
 | [04 – Aggregations](04.%20Aggregations/README_CN.md) | 8 种聚合方式、状态 TTL、watermark 和迟到数据，见下表 |
-| [05 – Fault Tolerance & Recovery](05.%20Fault%20Tolerance%20%26%20Recovery/README_CN.md) | Checkpoint、重启策略、savepoint、故障恢复、监控，以及端到端 exactly-once，见下表 |
+| [05 – Fault Tolerance & Recovery](05.%20Fault%20Tolerance%20%26%20Recovery/README_CN.md) | Checkpoint、重启策略、savepoint、故障恢复、监控、端到端 exactly-once 和幂等写入，见下表 |
 
 **01 – Kafka to MongoDB** 包含：
 
@@ -239,6 +239,7 @@ docker compose down -v
 | [04 – 从 checkpoint 恢复](05.%20Fault%20Tolerance%20%26%20Recovery/04-resume-from-checkpoint/README_CN.md) | 没有 HA 时 JobManager 崩溃：手动从保留的 checkpoint 恢复 |
 | [05 – 监控和排查](05.%20Fault%20Tolerance%20%26%20Recovery/05-monitoring-troubleshooting/README_CN.md) | 作业越来越落后：consumer lag、反压、变慢的 checkpoint，找到并修复瓶颈 |
 | [06 – 端到端 exactly-once](05.%20Fault%20Tolerance%20%26%20Recovery/06-end-to-end-exactly-once/README_CN.md) | 崩溃后 at-least-once 和 exactly-once 的 Kafka 输出对比；Kafka 事务和 `read_committed` |
+| [07 – 幂等写入](05.%20Fault%20Tolerance%20%26%20Recovery/07-idempotent-writes/README_CN.md) | 崩溃后重新写入的行：没有主键、主键来自数据、主键在处理时生成，三种情况的对比 |
 
 ## 目录结构
 

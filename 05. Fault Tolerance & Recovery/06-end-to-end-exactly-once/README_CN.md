@@ -28,7 +28,7 @@ Checkpoint（[05-01](../01-checkpoint-auto-restart/README_CN.md)）保证的是*
 |---|---|---|
 | Kafka，`'sink.delivery-guarantee' = 'at-least-once'` | 至少一次 | 上次 checkpoint 之后的记录会出现**两次** |
 | Kafka，`'sink.delivery-guarantee' = 'exactly-once'` | 恰好一次 | 对用 `read_committed` 读取的消费者，每条记录只出现一次 |
-| 有主键的 MongoDB（其他所有例子） | 至少一次（connector 不支持 exactly-once） | 同一个文档再写一次，就是用相同的值覆盖：**结果**是对的（幂等写入） |
+| 有主键的 MongoDB（其他所有例子；见 [05-07](../07-idempotent-writes/README_CN.md)） | 至少一次（connector 不支持 exactly-once） | 同一个文档再写一次，就是用相同的值覆盖：**结果**是对的（幂等写入） |
 | 没有主键的 MongoDB（追加写入） | 至少一次 | 会有重复的文档 |
 
 ## exactly-once 的 Kafka sink 是怎么工作的

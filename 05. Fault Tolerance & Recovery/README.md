@@ -4,7 +4,7 @@
 
 [⬆ Examples home](../README.md)
 
-What happens to a running Flink job when something goes wrong, and how it gets back to the right result: automatic restarts from checkpoints, restart strategies, savepoints for planned stops, resuming after the JobManager itself is lost, monitoring a job that falls behind, and end-to-end exactly-once output. Cases 1 to 5 use the same simple job (a running transaction count and total per account), so the focus stays on what happens around it.
+What happens to a running Flink job when something goes wrong, and how it gets back to the right result: automatic restarts from checkpoints, restart strategies, savepoints for planned stops, resuming after the JobManager itself is lost, monitoring a job that falls behind, end-to-end exactly-once output, and idempotent writes. Cases 1 to 5 use the same simple job (a running transaction count and total per account), so the focus stays on what happens around it.
 
 ```
 sample data ─(kcat)─► Kafka topic ─► Flink SQL job (with state) ─► MongoDB (database ft)
@@ -12,7 +12,7 @@ sample data ─(kcat)─► Kafka topic ─► Flink SQL job (with state) ─►
                                           └─ checkpoints / savepoints ─► /tmp/flink-checkpoints, /tmp/flink-savepoints
 ```
 
-## The 6 cases
+## The 7 cases
 
 | # | Folder | What goes wrong | What it covers |
 |---|---|---|---|
@@ -22,6 +22,7 @@ sample data ─(kcat)─► Kafka topic ─► Flink SQL job (with state) ─►
 | 4 | [04-resume-from-checkpoint](04-resume-from-checkpoint/README.md) | The JobManager crashes and the job is gone | Retained checkpoints and resuming from one by hand |
 | 5 | [05-monitoring-troubleshooting](05-monitoring-troubleshooting/README.md) | The job is running but falls further and further behind | Consumer lag, backpressure, busy tasks, slow checkpoints; finding the bottleneck and fixing it |
 | 6 | [06-end-to-end-exactly-once](06-end-to-end-exactly-once/README.md) | Downstream systems receive some records twice after a crash | At-least-once vs exactly-once Kafka sinks, Kafka transactions, `read_committed` |
+| 7 | [07-idempotent-writes](07-idempotent-writes/README.md) | Rows written again after a crash create duplicates in MongoDB | Idempotent writes: why the sink key decides, and which keys work |
 
 ## Key ideas
 
@@ -38,7 +39,7 @@ sample data ─(kcat)─► Kafka topic ─► Flink SQL job (with state) ─►
 
 After a failure, Flink resets **both** the Kafka offsets and the state to the same checkpoint, then re-reads the messages that came after it. The state therefore counts every message exactly once.
 
-What reaches MongoDB depends on the sink: the MongoDB sink writes **at least once**, so after a restart some results are written again. All jobs here write with a primary key (upsert), so writing the same result twice just overwrites the document with the same value: the final result is correct. A sink that only appends rows (no primary key) could get duplicates.
+What reaches MongoDB depends on the sink: the MongoDB sink writes **at least once**, so after a restart some results are written again. The jobs of cases 1 to 5 write with a primary key (upsert), so writing the same result twice just overwrites the document with the same value: the final result is correct (the writes are **idempotent**). A sink without a primary key, or with a key that changes when a row is processed again, gets duplicates: [case 7](07-idempotent-writes/README.md) shows both.
 
 ## Settings reference
 
@@ -48,7 +49,7 @@ The examples set these per job with `SET` at the top of `job.sql`; only the chec
 
 | Setting | Default | What it does | Used here |
 |---|---|---|---|
-| `execution.checkpointing.interval` | none (checkpointing **off**) | Take a checkpoint this often. Checkpoints are taken on schedule even when no new data arrives; they are only enabled when this is set. | `30s` (cases 1, 6), `10s` (cases 2–5) |
+| `execution.checkpointing.interval` | none (checkpointing **off**) | Take a checkpoint this often. Checkpoints are taken on schedule even when no new data arrives; they are only enabled when this is set. | `30s` (cases 1, 6, 7), `10s` (cases 2–5) |
 | `execution.checkpointing.mode` | `EXACTLY_ONCE` | `EXACTLY_ONCE` or `AT_LEAST_ONCE`: whether the state may count a message twice after a recovery | default |
 | `execution.checkpointing.timeout` | `10 min` | A checkpoint that takes longer is discarded and counts as failed | default |
 | `execution.checkpointing.min-pause` | `0 ms` | Minimum time between the end of one checkpoint and the start of the next, so a slow checkpoint leaves time for processing | default |
@@ -103,8 +104,8 @@ With the settings above and a message that always fails (case 2), the job goes `
 
 | Setting | What it does | Used here |
 |---|---|---|
-| `properties.group.id` | Kafka consumer group. After each completed checkpoint, Flink commits the offsets it has read up to under this group. | `ft01` … `ft06` |
-| `scan.startup.mode` | Where a **fresh** job starts: `group-offsets` (default: the group's committed offsets), `earliest-offset`, `latest-offset`, `timestamp`, `specific-offsets` | `earliest-offset` (cases 1, 2, 6), `group-offsets` (cases 3, 4, 5) |
+| `properties.group.id` | Kafka consumer group. After each completed checkpoint, Flink commits the offsets it has read up to under this group. | `ft01` … `ft07` |
+| `scan.startup.mode` | Where a **fresh** job starts: `group-offsets` (default: the group's committed offsets), `earliest-offset`, `latest-offset`, `timestamp`, `specific-offsets` | `earliest-offset` (cases 1, 2, 6, 7), `group-offsets` (cases 3, 4, 5) |
 | `properties.auto.offset.reset` | With `group-offsets`: where to start when the group has no committed offsets yet. `earliest` = from the first message. | `earliest` (cases 3, 4, 5) |
 
 Check what a group has committed (`LAG` = messages not read yet):
@@ -129,7 +130,7 @@ The environment must be running; see [Installation](../README.md#installation) o
 
 **Checkpoint storage**: in `docker-compose.yml`, the JobManager and the TaskManager share a Docker volume mounted at `/tmp`, and `state.checkpoints.dir` is `file:///tmp/flink-checkpoints`. Both processes must see the same directory; in production this is HDFS, S3 or another shared file system.
 
-> ⚠️ Cases 1, 4 and 6 stop the TaskManager or the JobManager. That also stops **every other job** running on the cluster. Cancel other jobs first.
+> ⚠️ Cases 1, 4, 6 and 7 stop the TaskManager or the JobManager. That also stops **every other job** running on the cluster. Cancel other jobs first.
 
 ## Output: MongoDB database `ft`
 
@@ -141,6 +142,7 @@ The environment must be running; see [Installation](../README.md#installation) o
 | 04 | `ft04.txn` | `ft04_account_totals` |
 | 05 | `ft05.txn` | `ft05_account_totals` |
 | 06 | `ft06.txn`; output topics `ft06.txn-checked-alo`, `ft06.txn-checked-eo` | none (the output goes to Kafka) |
+| 07 | `ft07.txn` | `ft07_txn_append`, `ft07_txn_upsert`, `ft07_txn_uuid_key` |
 
 Every collection has one document per account; the account number is the document `_id`.
 
