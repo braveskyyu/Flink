@@ -1,6 +1,9 @@
 # Build output of the UDF example (created by "docker build --output ...")
 **/udf/target/
 
+# Build output of the Table API examples (created by "docker build --output ...")
+/06. Table API/target/
+
 # Editor / OS files
 .vscode/
 .idea/

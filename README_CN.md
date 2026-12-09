@@ -27,8 +27,8 @@ Flink 提供不同层次的 API。层次越高，写起来越简短；层次越�
 
 | API | 语言 | 写什么 | 适合 |
 |---|---|---|---|
-| **Flink SQL** | SQL | 用 `CREATE TABLE` 定义数据源和目标，再写 `INSERT INTO … SELECT …` | 过滤、转换、关联、聚合、去重，大多数数据链路。**这里所有例子用的都是它。** |
-| **Table API** | Java、Python（Scala 已弃用） | 和 SQL 一样的关系型操作，写成代码里的方法调用 | 在应用程序里写 SQL 风格的逻辑：可以用代码动态拼装、做单元测试、和自己的代码结合 |
+| **Flink SQL** | SQL | 用 `CREATE TABLE` 定义数据源和目标，再写 `INSERT INTO … SELECT …` | 过滤、转换、关联、聚合、去重，大多数数据链路。**01 到 05 章用的都是它。** |
+| **Table API** | Java、Python（Scala 已弃用） | 和 SQL 一样的关系型操作，写成代码里的方法调用 | 在应用程序里写 SQL 风格的逻辑：可以用代码动态拼装、做单元测试、和应用的其他代码结合。**第 [06](06.%20Table%20API/README_CN.md) 章用的是它。** |
 | **DataStream API** | Java、Python | 对对象流做操作（`map`、`filter`、`keyBy`、`process`、窗口），可以直接使用状态和定时器 | SQL 表达不了的逻辑：复杂的事件驱动规则、自定义状态处理、定时器、调用外部服务 |
 
 **Flink SQL**：作业就是普通的 SQL，Kafka topic 和 MongoDB 集合都是表。
@@ -182,6 +182,7 @@ docker compose down -v
 | [03 – Manipulating & Enriching](03.%20Manipulating%20%26%20Enriching/README_CN.md) | 6 种流的加工方式，见下表 |
 | [04 – Aggregations](04.%20Aggregations/README_CN.md) | 8 种聚合方式、状态 TTL、watermark 和迟到数据，见下表 |
 | [05 – Fault Tolerance & Recovery](05.%20Fault%20Tolerance%20%26%20Recovery/README_CN.md) | Checkpoint、重启策略、savepoint、故障恢复、监控、端到端 exactly-once 和幂等写入，见下表 |
+| [06 – Table API](06.%20Table%20API/README_CN.md) | 同类的作业，改用 Java 和 Table API 来写，见下表 |
 
 **01 – Kafka to MongoDB** 包含：
 
@@ -241,6 +242,14 @@ docker compose down -v
 | [06 – 端到端 exactly-once](05.%20Fault%20Tolerance%20%26%20Recovery/06-end-to-end-exactly-once/README_CN.md) | 崩溃后 at-least-once 和 exactly-once 的 Kafka 输出对比；Kafka 事务和 `read_committed` |
 | [07 – 幂等写入](05.%20Fault%20Tolerance%20%26%20Recovery/07-idempotent-writes/README_CN.md) | 崩溃后重新写入的行：没有主键、主键来自数据、主键在处理时生成，三种情况的对比 |
 
+**06 – Table API** 包含：
+
+| case | 内容 |
+|---|---|
+| [01 – 基础管道](06.%20Table%20API/01-basic-pipeline/README_CN.md) | 用 Java 定义表（`TableDescriptor`）、`filter`、`select`、`ifThenElse` |
+| [02 – 聚合](06.%20Table%20API/02-aggregations/README_CN.md) | `groupBy` 累计、`Tumble` 窗口、用 `StatementSet` 把两个输出放在一个作业里 |
+| [03 – 混用 SQL 和 Table API](06.%20Table%20API/03-mix-sql-and-table-api/README_CN.md) | 一个程序里双向混用 SQL 和 Table API；同一个文件里的 Java 函数 |
+
 ## 目录结构
 
 ```
@@ -252,10 +261,11 @@ examples/
 ├── 02. Routing & Filtering/
 ├── 03. Manipulating & Enriching/
 ├── 04. Aggregations/
-└── 05. Fault Tolerance & Recovery/
+├── 05. Fault Tolerance & Recovery/
+└── 06. Table API/              # Java 程序；Dockerfile 把它们编译成一个 jar
 ```
 
-每个示例文件夹里有 `job.sql`（Flink SQL 作业）、`data/`（测试消息）和它的 README。UDF 的 case（03-06）还有一个 `udf/` 文件夹，里面是 Java 源码和用来编译 jar 的 Dockerfile。监控的 case（05-05）没有 `data/` 文件夹：它的测试数据来自 `generate.sql`，一个持续生成交易的 Flink 作业。
+每个示例文件夹里有 `job.sql`（Flink SQL 作业）、`data/`（测试消息）和它的 README。UDF 的 case（03-06）还有一个 `udf/` 文件夹，里面是 Java 源码和用来编译 jar 的 Dockerfile。监控的 case（05-05）没有 `data/` 文件夹：它的测试数据来自 `generate.sql`，一个持续生成交易的 Flink 作业。Table API 的 case（06）用 `.java` 文件代替 `job.sql`，由这一章的 `Dockerfile` 编译成一个 jar。
 
 ## 每个示例的运行方式
 

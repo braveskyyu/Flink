@@ -1,0 +1,6 @@
+{"txn_id":"T01","acct_no":"A1001","channel":"atm","amount":200.00}
+{"txn_id":"T02","acct_no":"A1002","channel":"online","amount":1500.00}
+{"txn_id":"T03","acct_no":"A1001","channel":"branch","amount":25000.00}
+{"txn_id":"T04","acct_no":"A1003","channel":"atm","amount":800.00}
+{"txn_id":"T05","acct_no":"A1002","channel":"online","amount":12000.00}
+{"txn_id":"T06","acct_no":"A1004","channel":"branch","amount":1000.00}

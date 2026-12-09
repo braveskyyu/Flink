@@ -27,8 +27,8 @@ Flink offers APIs at different levels. Higher levels are shorter to write; lower
 
 | API | Language | What the code looks like | Best for |
 |---|---|---|---|
-| **Flink SQL** | SQL | `CREATE TABLE` for sources and sinks, then `INSERT INTO … SELECT …` | Filtering, transforming, joining, aggregating, deduplicating; most pipelines. **Used in all examples here.** |
-| **Table API** | Java, Python (Scala, deprecated) | The same relational operations as SQL, as method calls in code | SQL-style logic inside an application: built up programmatically, unit-tested, combined with other application code |
+| **Flink SQL** | SQL | `CREATE TABLE` for sources and sinks, then `INSERT INTO … SELECT …` | Filtering, transforming, joining, aggregating, deduplicating; most pipelines. **Used in sections 01 to 05.** |
+| **Table API** | Java, Python (Scala, deprecated) | The same relational operations as SQL, as method calls in code | SQL-style logic inside an application: built up programmatically, unit-tested, combined with other application code. **Used in section [06](06.%20Table%20API/README.md).** |
 | **DataStream API** | Java, Python | Operators on streams of objects (`map`, `filter`, `keyBy`, `process`, windows), with direct access to state and timers | Logic SQL cannot express: complex event-driven rules, custom state handling, timers, calls to external services |
 
 **Flink SQL**: the job is plain SQL; Kafka topics and MongoDB collections are tables.
@@ -182,6 +182,7 @@ docker compose down -v
 | [03 – Manipulating & Enriching](03.%20Manipulating%20%26%20Enriching/README.md) | Six transformation patterns, listed below |
 | [04 – Aggregations](04.%20Aggregations/README.md) | Eight aggregation patterns, state TTL, and watermarks with late data, listed below |
 | [05 – Fault Tolerance & Recovery](05.%20Fault%20Tolerance%20%26%20Recovery/README.md) | Checkpoints, restart strategies, savepoints, recovery, monitoring, end-to-end exactly-once, and idempotent writes, listed below |
+| [06 – Table API](06.%20Table%20API/README.md) | The same kind of jobs written in Java with the Table API, listed below |
 
 **01 – Kafka to MongoDB** contains:
 
@@ -241,6 +242,14 @@ docker compose down -v
 | [06 – End-to-end exactly-once](05.%20Fault%20Tolerance%20%26%20Recovery/06-end-to-end-exactly-once/README.md) | At-least-once vs exactly-once Kafka output after a crash; Kafka transactions and `read_committed` |
 | [07 – Idempotent writes](05.%20Fault%20Tolerance%20%26%20Recovery/07-idempotent-writes/README.md) | Rows written again after a crash: no primary key vs a key from the data vs a generated key |
 
+**06 – Table API** contains:
+
+| Case | What it covers |
+|---|---|
+| [01 – Basic pipeline](06.%20Table%20API/01-basic-pipeline/README.md) | Tables defined in Java (`TableDescriptor`), `filter`, `select`, `ifThenElse` |
+| [02 – Aggregations](06.%20Table%20API/02-aggregations/README.md) | `groupBy` running totals, a `Tumble` window, two outputs in one job with a `StatementSet` |
+| [03 – Mixing SQL and the Table API](06.%20Table%20API/03-mix-sql-and-table-api/README.md) | SQL and Table API in one program, in both directions; a Java function in the same file |
+
 ## Project layout
 
 ```
@@ -252,10 +261,11 @@ examples/
 ├── 02. Routing & Filtering/
 ├── 03. Manipulating & Enriching/
 ├── 04. Aggregations/
-└── 05. Fault Tolerance & Recovery/
+├── 05. Fault Tolerance & Recovery/
+└── 06. Table API/              # Java programs; Dockerfile builds them into one jar
 ```
 
-Each example folder contains `job.sql` (the Flink SQL job), `data/` (test messages) and its README. The UDF case (03-06) also has a `udf/` folder with the Java source and a Dockerfile that builds the jar. The monitoring case (05-05) has no `data/` folder: its test data comes from `generate.sql`, a Flink job that generates transactions continuously.
+Each example folder contains `job.sql` (the Flink SQL job), `data/` (test messages) and its README. The UDF case (03-06) also has a `udf/` folder with the Java source and a Dockerfile that builds the jar. The monitoring case (05-05) has no `data/` folder: its test data comes from `generate.sql`, a Flink job that generates transactions continuously. The Table API cases (06) have a `.java` file instead of `job.sql`; the `Dockerfile` of the section compiles them into one jar.
 
 ## How every example runs
 

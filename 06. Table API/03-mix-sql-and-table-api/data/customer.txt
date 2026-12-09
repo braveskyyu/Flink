@@ -1,0 +1,5 @@
+{"customer_id":"C1001","name":"Tan Wei Ming","acct_no":"1234567890","segment":"RETAIL"}
+{"customer_id":"C1002","name":"Lim Mei Ling","acct_no":"2345678901","segment":"PRIORITY"}
+{"customer_id":"C1003","name":"Ahmad Faizal","acct_no":"3456789012","segment":"RETAIL"}
+{"customer_id":"C1004","name":"Raj Kumar","acct_no":"4567890123","segment":"STAFF"}
+{"customer_id":"C1005","name":"Chen Xiao Hui","acct_no":"5678901234","segment":"RETAIL"}
